@@ -53,6 +53,8 @@ spec:
                 customDnsEntries:
                   # Keep LAN Jellyfin traffic off the inlet hairpin (traefik-lan VIP).
                   - address=/jellyfin.st0rmingbr4in.com/192.168.62.200
+                  # Answer AAAA locally too: a forwarded AAAA caches the public CNAME, which then wins over the A record.
+                  - local=/jellyfin.st0rmingbr4in.com/
               admin:
                 enabled: true
               livenessProbe:
