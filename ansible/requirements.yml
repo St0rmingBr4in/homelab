@@ -10,7 +10,7 @@ collections:
   - name: ansible.posix
     version: 2.2.2
   - name: ansible.netcommon
-    version: 8.7.1
+    version: 8.8.0
   - name: vyos.vyos
     version: 6.2.0
   # RouterOS management for the crs310 role (CRS310-8G+2S+ "switch 2.5").
