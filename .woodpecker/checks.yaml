@@ -167,7 +167,7 @@ steps:
   - name: argocd-render
     depends_on: []
     # alpine/k8s plus crane (ci/images/ci-k8s), so check-images needs no download.
-    image: docker.io/st0rmingbr4in/ci-k8s:latest@sha256:c1497d461bcc23b6d6f690a3738b7366530b6cfa8adf869039d28ec07135a478
+    image: docker.io/st0rmingbr4in/ci-k8s:latest@sha256:fe738eaab33c4174ea7c513e0f201618cc38f9177c63a0f302a16941978a0e50
     volumes:
       - woodpecker-ci-cache:/cache
     commands:
