@@ -49,6 +49,7 @@ locals {
     nasse        = 1770716023
     powerhouse   = 1771296744
     pve-5        = 1770716072
+    revali       = 1901857770
     router       = 1770716080
     voron24      = 1810412771
   }
