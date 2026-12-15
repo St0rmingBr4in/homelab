@@ -1,5 +1,5 @@
 {% set torrent_port_range = torrent_port ~ '-' ~ (torrent_port + 8) %}
-{# Pi-hole only, on every VLAN: a second resolver answers *.st0rmingbr4in.com publicly, which sends Jellyfin through inlet. #}
+{# Pi-hole only, on every VLAN but servers (public_dns_servers): a second resolver answers *.st0rmingbr4in.com publicly, which sends Jellyfin through inlet. #}
 {% set pihole_lan_ip = '192.168.62.201' %}
 firewall {
     all-ping enable
@@ -447,7 +447,9 @@ service {
             authoritative enable
             subnet 192.168.42.0/24 {
                 default-router 192.168.42.1
-                dns-server {{ pihole_lan_ip }}
+{% for s in public_dns_servers %}
+                dns-server {{ s }}
+{% endfor %}
                 domain-name hard.st0rmingbr4in.com
                 lease 86400
                 start 192.168.42.10 {

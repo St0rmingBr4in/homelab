@@ -16,3 +16,17 @@
         echo CHANGED
       register: nas_dns_removed
       changed_when: "'CHANGED' in nas_dns_removed.stdout"
+
+    # DSM builds resolv.conf from these two files; `synonet --set_dns` would keep only one server.
+    - name: Resolve through the public resolvers, like the other servers
+      ansible.builtin.raw: |
+        set -eu
+        servers='{% for s in public_dns_servers %}nameserver\t{{ s }}\n{% endfor %}'
+        domain='domain\thard.st0rmingbr4in.com\n'
+        [ "$(cat /etc/resolv.conf)" = "$(printf "$servers$domain")" ] && exit 0
+        printf "$servers" > /etc/resolv.conf.static
+        printf "$domain" > /etc/resolv.conf.option
+        /usr/syno/sbin/synonet --dns_update
+        echo CHANGED
+      register: nas_resolvers
+      changed_when: "'CHANGED' in nas_resolvers.stdout"
