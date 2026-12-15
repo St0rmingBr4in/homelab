@@ -1,0 +1,20 @@
+---
+# Main UI and the mobile apps: tailnet only, at https://immich.<tailnet>.ts.net.
+# It bypasses Traefik, so nothing of it is reachable through inlet.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: immich
+  namespace: prod-immich
+  labels:
+    tailscale.com/proxy-class: proxy-resources
+spec:
+  ingressClassName: tailscale
+  defaultBackend:
+    service:
+      name: immich-server
+      port:
+        number: 2283
+  tls:
+    - hosts:
+        - immich

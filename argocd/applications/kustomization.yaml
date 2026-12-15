@@ -11,4 +11,5 @@ resources:
   - ats-website/applicationset.yaml
   - claw-website/applicationset.yaml
   - openrsvp/applicationset.yaml
+  - immich/applicationset.yaml
   - printer-keepalive/applicationset.yaml

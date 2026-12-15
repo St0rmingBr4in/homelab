@@ -1,0 +1,111 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-server
+  namespace: prod-immich
+spec:
+  replicas: 1
+  strategy:
+    # RWO local-path cache: never mount it from two pods at once.
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immich-server
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: immich-server
+    spec:
+      enableServiceLinks: false
+      # The thumbnail cache is on server1's NVMe disk (local-path), so the server must run there.
+      nodeSelector:
+        kubernetes.io/hostname: k3s-clusterv2-server1
+      securityContext:
+        runAsUser: 568
+        runAsGroup: 568
+        runAsNonRoot: true
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: immich-server
+          image: ghcr.io/immich-app/immich-server:v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+          env:
+            # EXIF dates without an offset are read in this zone.
+            - name: TZ
+              value: Europe/Paris
+            - name: DB_HOSTNAME
+              value: immich-postgres
+            - name: DB_USERNAME
+              value: immich
+            - name: DB_DATABASE_NAME
+              value: immich
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: immich
+                  key: DB_PASSWORD
+            - name: REDIS_HOSTNAME
+              value: immich-valkey
+          ports:
+            - name: http
+              containerPort: 2283
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: library
+              mountPath: /data
+            - name: cache
+              mountPath: /data/thumbs
+              subPath: thumbs
+            - name: cache
+              mountPath: /data/encoded-video
+              subPath: encoded-video
+          startupProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 10
+            # First start runs the database migrations.
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 30
+            failureThreshold: 3
+          readinessProbe:
+            httpGet:
+              path: /api/server/ping
+              port: http
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 200m
+              memory: 768Mi
+            limits:
+              memory: 3Gi
+      volumes:
+        - name: library
+          persistentVolumeClaim:
+            claimName: immich-library
+        - name: cache
+          persistentVolumeClaim:
+            claimName: immich-cache
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-server
+  namespace: prod-immich
+spec:
+  selector:
+    app.kubernetes.io/name: immich-server
+  ports:
+    - port: 2283
+      targetPort: http
+      name: http
