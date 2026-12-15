@@ -1,0 +1,18 @@
+---
+# Pi-hole admin password; the source of truth is the "Pi-hole" item in 1Password, copied to Vault.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: pihole-admin-vault
+  namespace: prod-infra
+spec:
+  mount: secret
+  path: pihole
+  type: kv-v2
+  vaultAuthRef: prod-infra/default
+  destination:
+    create: true
+    name: pihole-admin
+    overwrite: true
+  hmacSecretData: true
+  refreshAfter: 24h

@@ -51,10 +51,20 @@ spec:
               dnsmasq:
                 upstreamServers: []
                 customDnsEntries:
-                  # Keep LAN Jellyfin traffic off the inlet hairpin (traefik-lan VIP).
-                  - address=/jellyfin.st0rmingbr4in.com/192.168.62.200
+                  # Send LAN clients to the traefik-lan VIP: avoids the inlet hairpin and is how they pass lan-only.
+                  - address=/jellyfin.st0rmingbr4in.com/pihole.st0rmingbr4in.com/192.168.62.200
               admin:
                 enabled: true
+                existingSecret: pihole-admin
+              ingress:
+                enabled: true
+                ingressClassName: traefik
+                annotations:
+                  traefik.ingress.kubernetes.io/router.entrypoints: websecure
+                  traefik.ingress.kubernetes.io/router.tls: "true"
+                  traefik.ingress.kubernetes.io/router.middlewares: prod-infra-lan-only@kubernetescrd
+                hosts:
+                  - pihole.st0rmingbr4in.com
               livenessProbe:
                 httpGet:
                   path: /admin/
