@@ -24,3 +24,16 @@ resource "digitalocean_record" "wildcard" {
   value  = "${digitalocean_record.inlet.fqdn}."
   ttl    = 300
 }
+
+import {
+  to = digitalocean_record.powerhouse_hard
+  id = "st0rmingbr4in.com,1771296744"
+}
+
+resource "digitalocean_record" "powerhouse_hard" {
+  domain = digitalocean_domain.st0rmingbr4in_com.id
+  type   = "A"
+  name   = "powerhouse.hard"
+  value  = "192.168.69.73"
+  ttl    = 3600
+}

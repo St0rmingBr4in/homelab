@@ -10,10 +10,8 @@
     qnetd_rootfs_url: https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/657d5664bd8e7d6833fa48225b8110774cc17666/trixie/slim/oci/blobs/rootfs.tar.gz
     qnetd_rootfs_sha256: 48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6
   tasks:
-    - name: Read the DSM password from 1Password
-      ansible.builtin.set_fact:
-        nas_become_password: "{{ lookup('community.general.onepassword', 'St0rmingbr4in nasse', field='password', vault='Private') }}"
-      no_log: true
+    - name: Read the DSM password
+      ansible.builtin.import_tasks: tasks/nas_become_password.yaml
 
     - name: Unpack the Debian root filesystem
       ansible.builtin.raw: |

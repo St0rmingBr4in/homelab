@@ -1,6 +1,6 @@
 ---
 # DSM lets only its admin account in over SSH; root comes from sudo with the DSM password,
-# which the qdevice play reads from 1Password once (a lookup here would run op at every task).
+# set by playbooks/tasks/nas_become_password.yaml.
 ansible_user: st0rmingbr4in
 ansible_become_password: "{{ nas_become_password | default('') }}"
 qnetd_root: /volume1/qnetd

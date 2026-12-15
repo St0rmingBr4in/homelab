@@ -18,7 +18,7 @@
         ansible-edgerouter ansible-edgerouter-check \
         ansible-rb260gsp-setup ansible-rb260gsp ansible-rb260gsp-check \
         ansible-crs310 ansible-crs310-check \
-        ansible-qdevice \
+        ansible-qdevice ansible-nas \
         ansible-inlet ansible-inlet-check \
         ansible-k3s ansible-k3s-check \
         memory-webhook-test \
@@ -260,6 +260,9 @@ ansible-crs310: ## Apply CRS310 RouterOS config (CHECK_MODE=true for --check/dif
 
 ansible-crs310-check: ## Run crs310 playbook in check/diff mode (local dev)
 	CHECK_MODE=true $(MAKE) ansible-crs310
+
+ansible-nas: ## Configure the NAS. Needs `op` signed in.
+	cd ansible && ansible-playbook playbooks/nas.yaml $(ANSIBLE_FLAGS)
 
 ansible-qdevice: ## Set up the NAS quorum device for the Proxmox cluster. Needs `op` signed in.
 	cd ansible && ansible-playbook playbooks/qdevice.yaml $(ANSIBLE_FLAGS)

@@ -1,4 +1,6 @@
 {% set torrent_port_range = torrent_port ~ '-' ~ (torrent_port + 8) %}
+{# Pi-hole only, on every VLAN: a second resolver answers *.st0rmingbr4in.com publicly, which sends Jellyfin through inlet. #}
+{% set pihole_lan_ip = '192.168.62.201' %}
 firewall {
     all-ping enable
     broadcast-ping disable
@@ -329,8 +331,8 @@ service {
             authoritative enable
             subnet 192.168.1.0/24 {
                 default-router 192.168.1.1
-                dns-server 192.168.42.42
-                domain-name st0rmingbr4in.lan
+                dns-server {{ pihole_lan_ip }}
+                domain-name hard.st0rmingbr4in.com
                 lease 86400
                 static-mapping BMC-k3s-1 {
                     ip-address 192.168.1.119
@@ -378,7 +380,7 @@ service {
             authoritative enable
             subnet 192.168.52.0/24 {
                 default-router 192.168.52.1
-                dns-server 192.168.42.42
+                dns-server {{ pihole_lan_ip }}
                 domain-name bmc.st0rmingbr4in.com
                 lease 86400
                 start 192.168.52.10 {
@@ -398,8 +400,7 @@ service {
             authoritative disable
             subnet 192.168.69.0/24 {
                 default-router 192.168.69.1
-{# Pi-hole only: the NAS resolves *.st0rmingbr4in.com publicly, which sends Jellyfin through inlet. #}
-                dns-server 192.168.62.201
+                dns-server {{ pihole_lan_ip }}
                 lease 86400
                 start 192.168.69.10 {
                     stop 192.168.69.100
@@ -428,6 +429,10 @@ service {
                     ip-address 192.168.69.42
                     mac-address 00:11:32:bf:51:40
                 }
+                static-mapping powerhouse {
+                    ip-address 192.168.69.73
+                    mac-address a8:a1:59:ea:db:70
+                }
                 static-mapping printer {
                     ip-address 192.168.69.12
                     mac-address a4:f0:1f:09:99:e8
@@ -442,7 +447,7 @@ service {
             authoritative enable
             subnet 192.168.42.0/24 {
                 default-router 192.168.42.1
-                dns-server 192.168.42.42
+                dns-server {{ pihole_lan_ip }}
                 domain-name hard.st0rmingbr4in.com
                 lease 86400
                 start 192.168.42.10 {
@@ -478,7 +483,7 @@ service {
             authoritative disable
             subnet 192.168.62.0/24 {
                 default-router 192.168.62.1
-                dns-server 192.168.42.42
+                dns-server {{ pihole_lan_ip }}
                 lease 86400
                 start 192.168.62.10 {
                     stop 192.168.62.100

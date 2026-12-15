@@ -1,0 +1,18 @@
+---
+- name: Configure the NAS
+  hosts: nas
+  gather_facts: false
+  become: true
+  tasks:
+    - name: Read the DSM password
+      ansible.builtin.import_tasks: tasks/nas_become_password.yaml
+
+    # Pi-hole is the only LAN resolver.
+    - name: Remove the DNS Server package
+      ansible.builtin.raw: |
+        set -eu
+        /usr/syno/bin/synopkg status DNSServer | grep -q non_installed && exit 0
+        /usr/syno/bin/synopkg uninstall DNSServer
+        echo CHANGED
+      register: nas_dns_removed
+      changed_when: "'CHANGED' in nas_dns_removed.stdout"

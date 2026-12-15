@@ -13,6 +13,21 @@
         - /etc/subuid
         - /etc/subgid
 
+    - name: Ignore the DHCP DNS servers
+      ansible.builtin.lineinfile:
+        path: /etc/dhcp/dhclient.conf
+        regexp: "^supersede domain-name-servers "
+        line: "supersede domain-name-servers {{ public_dns_servers | join(', ') }};"
+      tags: [dns]
+
+    - name: Use public resolvers now, not at the next lease renewal
+      ansible.builtin.copy:
+        dest: /etc/resolv.conf
+        content: "{% for s in public_dns_servers %}nameserver {{ s }}\n{% endfor %}"
+        mode: "0644"
+      notify: Restart CoreDNS
+      tags: [dns]
+
     - name: Raise inotify limits for Kubernetes workloads
       ansible.posix.sysctl:
         name: "{{ item.name }}"
@@ -85,6 +100,15 @@
       changed_when: iscsiadm_result.rc == 0
 
   handlers:
+    # CoreDNS copies the node's resolv.conf only when its pod starts.
+    - name: Restart CoreDNS
+      ansible.builtin.command: k3s kubectl -n kube-system rollout restart deployment/coredns
+      args:
+        removes: /usr/local/bin/k3s
+      delegate_to: "{{ groups['server'][0] }}"
+      run_once: true
+      changed_when: true
+
     - name: Restart iscsid
       ansible.builtin.service:
         name: iscsid

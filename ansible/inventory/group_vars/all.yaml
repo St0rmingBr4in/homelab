@@ -1,0 +1,3 @@
+---
+# Servers skip Pi-hole: it runs in k3s, so a cold cluster could not resolve the names it needs to start.
+public_dns_servers: [1.1.1.1, 1.0.0.1]

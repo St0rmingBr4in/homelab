@@ -24,6 +24,25 @@
     create: true
     mode: "0644"
 
+- name: Read the node's DNS settings
+  ansible.builtin.command: pvesh get /nodes/{{ inventory_hostname_short }}/dns --output-format json
+  register: proxmox_dns
+  changed_when: false
+  check_mode: false
+  tags: [dns]
+
+- name: Use public resolvers
+  vars:
+    proxmox_dns_search: hard.st0rmingbr4in.com
+  ansible.builtin.command: >-
+    pvesh set /nodes/{{ inventory_hostname_short }}/dns --search {{ proxmox_dns_search }}
+    --dns1 {{ public_dns_servers[0] }} --dns2 {{ public_dns_servers[1] }}
+  when: >-
+    (proxmox_dns.stdout | from_json) != {'search': proxmox_dns_search,
+    'dns1': public_dns_servers[0], 'dns2': public_dns_servers[1]}
+  changed_when: true
+  tags: [dns]
+
 - name: Configure the network
   ansible.builtin.template:
     src: interfaces.j2
