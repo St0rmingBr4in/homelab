@@ -156,6 +156,15 @@ clusterAgent:
   enabled: true
   apiKeyExistingSecret: datadog-api-key
   tokenExistingSecret: datadog-cluster-agent
+  confd:
+    # Proxmox quorum device on the NAS (ansible/playbooks/qdevice.yaml); a DSM upgrade could stop it.
+    tcp_check.yaml: |-
+      cluster_check: true
+      init_config:
+      instances:
+        - name: qnetd
+          host: 192.168.42.42
+          port: 5403
   resources:
     limits:
       memory: 512Mi

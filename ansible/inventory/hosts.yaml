@@ -24,6 +24,9 @@ all:
           proxmox_vlans:
             42: 192.168.42.36/24
             72:
+    nas:
+      hosts:
+        nasse.hard.st0rmingbr4in.com:
     proxmox_guests:
       hosts:
         # UniFi controller CT on asarim; the router reserves this address (config.boot.j2).

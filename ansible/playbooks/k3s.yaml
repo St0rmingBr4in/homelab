@@ -89,3 +89,59 @@
       ansible.builtin.service:
         name: iscsid
         state: restarted
+
+# server1 has revali's GTX 980 Ti passed through (playbooks/proxmox.yaml) for Jellyfin transcoding.
+- name: NVIDIA driver and container runtime on server1
+  hosts: k3s-clusterv2-server1.vms.st0rmingbr4in.com
+  become: true
+  tasks:
+    - name: Enable Debian's contrib and non-free sections for the driver
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/non-free.list
+        mode: "0644"
+        content: |
+          deb http://deb.debian.org/debian/ {{ ansible_distribution_release }} contrib non-free non-free-firmware
+          deb http://deb.debian.org/debian/ {{ ansible_distribution_release }}-updates contrib non-free non-free-firmware
+          deb http://security.debian.org/debian-security {{ ansible_distribution_release }}-security contrib non-free non-free-firmware
+
+    - name: Add NVIDIA's container toolkit signing key
+      ansible.builtin.get_url:
+        url: https://nvidia.github.io/libnvidia-container/gpgkey
+        dest: /etc/apt/keyrings/nvidia-container-toolkit.asc
+        mode: "0644"
+
+    - name: Add NVIDIA's container toolkit repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/nvidia-container-toolkit.list
+        mode: "0644"
+        content: |
+          deb [signed-by=/etc/apt/keyrings/nvidia-container-toolkit.asc] https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH) /
+
+    - name: Install the headless driver, NVENC/NVDEC libraries and the container toolkit
+      ansible.builtin.apt:
+        update_cache: true
+        name:
+          - linux-headers-amd64
+          - nvidia-kernel-dkms
+          - nvidia-smi
+          - libcuda1
+          - libnvidia-encode1
+          - libnvcuvid1
+          - nvidia-container-toolkit
+      register: nvidia_packages
+
+    # The driver package blacklists nouveau, but the running kernel still holds the card.
+    - name: Swap nouveau for the NVIDIA driver
+      ansible.builtin.shell: |
+        set -eu
+        if lsmod | grep -q '^nouveau'; then rmmod nouveau; fi
+        modprobe nvidia
+        nvidia-smi -L
+      changed_when: nvidia_packages is changed
+
+    # k3s adds the nvidia containerd runtime only when it finds the toolkit at startup.
+    - name: Restart k3s to pick up the nvidia runtime
+      ansible.builtin.systemd_service:
+        name: k3s
+        state: restarted
+      when: nvidia_packages is changed

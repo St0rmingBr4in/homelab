@@ -1,0 +1,228 @@
+---
+# Third corosync vote for the two-node Proxmox cluster, so either node can reboot without losing quorum.
+# DSM has no apt or Docker, and only Python 3.8, so qnetd runs from a Debian chroot and the NAS tasks use `raw`.
+- name: Run corosync-qnetd on the NAS
+  hosts: nas
+  gather_facts: false
+  become: true
+  vars:
+    # Debian trixie arm64 (DS418), pinned to a debuerreotype build; sha256 = the OCI layer digest.
+    qnetd_rootfs_url: https://raw.githubusercontent.com/debuerreotype/docker-debian-artifacts/657d5664bd8e7d6833fa48225b8110774cc17666/trixie/slim/oci/blobs/rootfs.tar.gz
+    qnetd_rootfs_sha256: 48fb00926fe468d83ca04ee6775f36350d17e0f328dfcb03aadb5de0c52ae3f6
+  tasks:
+    - name: Read the DSM password from 1Password
+      ansible.builtin.set_fact:
+        nas_become_password: "{{ lookup('community.general.onepassword', 'St0rmingbr4in nasse', field='password', vault='Private') }}"
+      no_log: true
+
+    - name: Unpack the Debian root filesystem
+      ansible.builtin.raw: |
+        set -eu
+        r={{ qnetd_root }}/rootfs
+        [ -f "$r/etc/debian_version" ] && exit 0
+        mkdir -p "$r"
+        curl -fsSL -o {{ qnetd_root }}/rootfs.tar.gz {{ qnetd_rootfs_url }}
+        echo "{{ qnetd_rootfs_sha256 }}  {{ qnetd_root }}/rootfs.tar.gz" | sha256sum -c -
+        tar -xzf {{ qnetd_root }}/rootfs.tar.gz -C "$r"
+        rm {{ qnetd_root }}/rootfs.tar.gz
+        echo CHANGED
+      register: qnetd_rootfs
+      changed_when: "'CHANGED' in qnetd_rootfs.stdout"
+
+    - name: Install the start script
+      ansible.builtin.raw: |
+        set -eu
+        cat > {{ qnetd_root }}/start.sh.new <<'SCRIPT'
+        #!/bin/sh
+        # Run at boot by the DSM boot task "qnetd" (ansible/playbooks/qdevice.yaml).
+        # "prepare" only mounts, for apt to run in the chroot.
+        set -eu
+        r={{ qnetd_root }}/rootfs
+        mounted() { grep -q " $1 " /proc/mounts; }
+        mounted "$r/proc" || mount -t proc proc "$r/proc"
+        mounted "$r/sys" || mount --rbind /sys "$r/sys"
+        mounted "$r/dev" || mount --rbind /dev "$r/dev"
+        cp /etc/resolv.conf "$r/etc/resolv.conf"
+        [ "${1:-}" = prepare ] && exit 0
+        pidof corosync-qnetd >/dev/null && exit 0
+        # No systemd in the chroot to create the runtime directory the Debian unit relies on.
+        chroot "$r" install -d -o coroqnetd -g coroqnetd /run/corosync-qnetd
+        chroot "$r" runuser -u coroqnetd -- /usr/bin/corosync-qnetd
+        SCRIPT
+        if cmp -s {{ qnetd_root }}/start.sh.new {{ qnetd_root }}/start.sh; then
+          rm {{ qnetd_root }}/start.sh.new
+        else
+          mv {{ qnetd_root }}/start.sh.new {{ qnetd_root }}/start.sh
+          chmod 0755 {{ qnetd_root }}/start.sh
+          echo CHANGED
+        fi
+      register: qnetd_script
+      changed_when: "'CHANGED' in qnetd_script.stdout"
+
+    - name: Install corosync-qnetd in the chroot
+      ansible.builtin.raw: |
+        set -eu
+        r={{ qnetd_root }}/rootfs
+        [ -x "$r/usr/bin/corosync-qnetd" ] && exit 0
+        {{ qnetd_root }}/start.sh prepare
+        chroot "$r" apt-get update -q
+        chroot "$r" env DEBIAN_FRONTEND=noninteractive apt-get install -yq --no-install-recommends corosync-qnetd
+        echo CHANGED
+      register: qnetd_install
+      changed_when: "'CHANGED' in qnetd_install.stdout"
+
+    - name: Start qnetd at every boot
+      ansible.builtin.raw: |
+        set -eu
+        api=/usr/syno/bin/synowebapi
+        $api --exec api=SYNO.Core.EventScheduler method=list version=1 | grep -q '"task_name" *: *"qnetd"' && exit 0
+        $api --exec api=SYNO.Core.EventScheduler.Root method=create version=1 \
+          task_name='"qnetd"' owner='{"0":"root"}' event='"bootup"' enable=true \
+          depend_on_task='""' notify_enable=false notify_mail='""' notify_if_error=false \
+          operation_type='"script"' operation='"{{ qnetd_root }}/start.sh"'
+        $api --exec api=SYNO.Core.EventScheduler method=list version=1 | grep -q '"task_name" *: *"qnetd"'
+        echo CHANGED
+      register: qnetd_boot_task
+      changed_when: "'CHANGED' in qnetd_boot_task.stdout"
+
+    - name: Start qnetd now
+      ansible.builtin.raw: "{{ qnetd_root }}/start.sh && pidof corosync-qnetd"
+      changed_when: false
+
+- name: Join the Proxmox cluster to the NAS qnetd
+  hosts: proxmox
+  gather_facts: false
+  vars:
+    qdevice_nas: "{{ groups['nas'] | first }}"
+    qdevice_host: 192.168.42.42
+    qdevice_cluster: home-lab
+    qdevice_db: /etc/corosync/qdevice/net/nssdb
+    qnetd_rootfs: "{{ hostvars[qdevice_nas].qnetd_root }}/rootfs"
+    qnetd_db: "{{ qnetd_rootfs }}/etc/corosync/qnetd/nssdb"
+  tasks:
+    - name: Install corosync-qdevice
+      ansible.builtin.apt:
+        name: corosync-qdevice
+        state: present
+
+    - name: Check for the node's qdevice certificate
+      ansible.builtin.command: certutil -L -d {{ qdevice_db }} -n "Cluster Cert"
+      register: qdevice_cert
+      changed_when: false
+      failed_when: false
+
+    # The same exchange `pvecm qdevice setup` does, which needs root SSH to the qnetd host
+    # and DSM refuses root logins.
+    - name: Exchange certificates with qnetd
+      when: ansible_play_hosts | map('extract', hostvars, ['qdevice_cert', 'rc']) | select('ne', 0) | list | length > 0
+      block:
+        - name: Read the qnetd CA certificate
+          ansible.builtin.raw: cat {{ qnetd_db }}/qnetd-cacert.crt
+          delegate_to: "{{ qdevice_nas }}"
+          become: true
+          run_once: true
+          register: qnetd_ca
+          changed_when: false
+
+        - name: Create the qdevice configuration directory
+          ansible.builtin.file:
+            path: /etc/corosync/qdevice/net
+            state: directory
+            mode: "0755"
+
+        - name: Write the qnetd CA certificate
+          ansible.builtin.copy:
+            dest: /etc/corosync/qdevice/net/qnetd-cacert.crt
+            content: "{{ qnetd_ca.stdout | trim }}\n"
+            mode: "0644"
+
+        - name: Initialise the qdevice certificate database
+          ansible.builtin.command:
+            cmd: corosync-qdevice-net-certutil -i -c /etc/corosync/qdevice/net/qnetd-cacert.crt
+            creates: "{{ qdevice_db }}/cert9.db"
+
+        - name: Request the cluster certificate
+          ansible.builtin.command: corosync-qdevice-net-certutil -r -n {{ qdevice_cluster }}
+          run_once: true
+          changed_when: true
+
+        - name: Read the certificate request
+          ansible.builtin.slurp:
+            src: "{{ qdevice_db }}/qdevice-net-node.crq"
+          run_once: true
+          register: qdevice_crq
+
+        - name: Sign the cluster certificate on qnetd
+          ansible.builtin.raw: |
+            set -eu
+            echo '{{ qdevice_crq.content }}' | base64 -d > {{ qnetd_db }}/qdevice-net-node.crq
+            rm -f {{ qnetd_db }}/cluster-{{ qdevice_cluster }}.crt
+            chroot {{ qnetd_rootfs }} corosync-qnetd-certutil -s -n {{ qdevice_cluster }} \
+              -c /etc/corosync/qnetd/nssdb/qdevice-net-node.crq
+            # raw merges stderr into stdout: mark the certificate so it can be picked out.
+            echo "CRT:$(base64 {{ qnetd_db }}/cluster-{{ qdevice_cluster }}.crt | tr -d '\n'):CRT"
+          delegate_to: "{{ qdevice_nas }}"
+          become: true
+          run_once: true
+          register: qdevice_crt
+          changed_when: true
+
+        - name: Write the signed cluster certificate
+          ansible.builtin.copy:
+            dest: "{{ qdevice_db }}/cluster-{{ qdevice_cluster }}.crt"
+            content: "{{ qdevice_crt.stdout | regex_search('CRT:([A-Za-z0-9+/=]+):CRT', '\\1') | first | b64decode }}"
+            mode: "0600"
+          run_once: true
+
+        - name: Build the node certificate bundle
+          ansible.builtin.command: >-
+            corosync-qdevice-net-certutil -M -c {{ qdevice_db }}/cluster-{{ qdevice_cluster }}.crt
+          run_once: true
+          changed_when: true
+
+        - name: Read the node certificate bundle
+          ansible.builtin.slurp:
+            src: "{{ qdevice_db }}/qdevice-net-node.p12"
+          run_once: true
+          register: qdevice_bundle
+
+        - name: Copy the bundle to every node
+          ansible.builtin.copy:
+            dest: /root/qdevice-net-node.p12
+            content: "{{ qdevice_bundle.content | b64decode }}"
+            mode: "0600"
+
+        - name: Import the bundle on the other nodes
+          ansible.builtin.command: corosync-qdevice-net-certutil -m -c /root/qdevice-net-node.p12
+          when: inventory_hostname != ansible_play_hosts | first
+          changed_when: true
+
+    # /etc/pve is cluster-wide, and corosync reloads when config_version goes up.
+    - name: Add the quorum device to corosync.conf
+      ansible.builtin.shell: |
+        set -eu
+        f=/etc/pve/corosync.conf
+        grep -q 'model: net' "$f" && exit 0
+        v=$(awk '/config_version:/ {print $2}' "$f")
+        sed -e "s/config_version: $v/config_version: $((v + 1))/" \
+            -e '/provider: corosync_votequorum/a\  device {\n    model: net\n    votes: 1\n    net {\n      tls: on\n      host: {{ qdevice_host }}\n      algorithm: ffsplit\n    }\n  }' \
+            "$f" > "$f.new"
+        mv "$f.new" "$f"
+        echo CHANGED
+      run_once: true
+      register: qdevice_conf
+      changed_when: "'CHANGED' in qdevice_conf.stdout"
+
+    - name: Wait for corosync to load the quorum device
+      ansible.builtin.command: corosync-cmapctl -g quorum.device.model
+      register: qdevice_loaded
+      until: qdevice_loaded.rc == 0
+      retries: 12
+      delay: 5
+      changed_when: false
+
+    - name: Run corosync-qdevice
+      ansible.builtin.systemd_service:
+        name: corosync-qdevice
+        enabled: true
+        state: started

@@ -84,6 +84,11 @@
         content: |
           vfio-pci
 
+    - name: Pass the GPU to server1 (VM 100); applies at its next restart
+      ansible.builtin.command: qm set 100 --hostpci0 0000:02:00
+      register: gpu_hostpci
+      changed_when: false
+
   # Takes effect at the next reboot, done by hand: it stops every guest on revali.
   handlers:
     - name: Update grub

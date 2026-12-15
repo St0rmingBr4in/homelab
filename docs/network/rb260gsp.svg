@@ -1,46 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="756" height="360" viewBox="0 0 756 360" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
-<rect x="0.5" y="0.5" width="755" height="359" rx="12" fill="#ffffff" stroke="#d0d7de"/>
-<text x="28" y="34" font-size="17" font-weight="600" fill="#1f2328">MikroTik CSS106-1G-4P-1S (RB260GSP)</text>
-<text x="28" y="54" font-size="12" fill="#656d76">sw-rb260gsp · 192.168.42.54</text>
-<rect x="28" y="70" width="388" height="92" rx="8" fill="#2d333b" stroke="#1c2128"/>
-<text x="59.0" y="90" font-size="11" fill="#adbac7" text-anchor="middle">1</text>
-<rect x="36" y="100" width="46" height="38" rx="3" fill="#0d1117" stroke="#768390"/>
-<rect x="50.0" y="129" width="18" height="9" fill="#768390" opacity="0.5"/>
-<circle cx="59.0" cy="150" r="4" fill="#3fb950"/>
-<text x="117.0" y="90" font-size="11" fill="#adbac7" text-anchor="middle">2</text>
-<rect x="94" y="100" width="46" height="38" rx="3" fill="#0d1117" stroke="#768390"/>
-<rect x="108.0" y="129" width="18" height="9" fill="#768390" opacity="0.5"/>
-<circle cx="117.0" cy="150" r="4" fill="#3fb950"/>
-<text x="175.0" y="90" font-size="11" fill="#adbac7" text-anchor="middle">3</text>
-<rect x="152" y="100" width="46" height="38" rx="3" fill="#22272e" stroke="#444c56"/>
-<rect x="166.0" y="129" width="18" height="9" fill="#444c56" opacity="0.5"/>
-<circle cx="175.0" cy="150" r="4" fill="#545d68"/>
-<text x="233.0" y="90" font-size="11" fill="#adbac7" text-anchor="middle">4</text>
-<rect x="210" y="100" width="46" height="38" rx="3" fill="#0d1117" stroke="#768390"/>
-<rect x="224.0" y="129" width="18" height="9" fill="#768390" opacity="0.5"/>
-<circle cx="233.0" cy="150" r="4" fill="#3fb950"/>
-<text x="291.0" y="90" font-size="11" fill="#adbac7" text-anchor="middle">5</text>
-<rect x="268" y="100" width="46" height="38" rx="3" fill="#0d1117" stroke="#768390"/>
-<rect x="282.0" y="129" width="18" height="9" fill="#768390" opacity="0.5"/>
-<circle cx="291.0" cy="150" r="4" fill="#3fb950"/>
-<text x="376.0" y="90" font-size="11" fill="#adbac7" text-anchor="middle">SFP</text>
-<rect x="344" y="100" width="64" height="30" rx="3" fill="#22272e" stroke="#444c56"/>
-<rect x="350" y="112.0" width="52" height="6" rx="2" fill="#444c56" opacity="0.4"/>
-<circle cx="376.0" cy="150" r="4" fill="#545d68"/>
-<path d="M291.0 162 V196 H448" fill="none" stroke="#3fb950" stroke-width="1.6"/>
-<circle cx="448" cy="196" r="3" fill="#3fb950"/>
-<text x="456" y="197" font-size="13" font-weight="600" fill="#1f2328">nas (nasse)</text>
-<text x="456" y="213" font-size="11" fill="#656d76">5 · access 42</text>
-<path d="M233.0 162 V236 H448" fill="none" stroke="#3fb950" stroke-width="1.6"/>
-<circle cx="448" cy="236" r="3" fill="#3fb950"/>
-<text x="456" y="237" font-size="13" font-weight="600" fill="#1f2328">CRS310 port 1</text>
-<text x="456" y="253" font-size="11" fill="#656d76">4 · trunk 42 · 52 · 62 · 69 · 72</text>
-<path d="M117.0 162 V276 H448" fill="none" stroke="#3fb950" stroke-width="1.6"/>
-<circle cx="448" cy="276" r="3" fill="#3fb950"/>
-<text x="456" y="277" font-size="13" font-weight="600" fill="#1f2328">asarim</text>
-<text x="456" y="293" font-size="11" fill="#656d76">2 · trunk 42 · 52 · 62 · 69 · 72</text>
-<path d="M59.0 162 V316 H448" fill="none" stroke="#3fb950" stroke-width="1.6"/>
-<circle cx="448" cy="316" r="3" fill="#3fb950"/>
-<text x="456" y="317" font-size="13" font-weight="600" fill="#1f2328">router (EdgeRouter X SFP)</text>
-<text x="456" y="333" font-size="11" fill="#656d76">1 · trunk 42 · 52 · 62 · 69 · 72</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1170" height="468" viewBox="0 0 1170 468" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<rect x="0.5" y="0.5" width="1169" height="467" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="30" y="34" font-size="17" font-weight="600" fill="#1f2328">MikroTik RouterBOARD 260GSP</text>
+<text x="30" y="54" font-size="12" fill="#656d76">sw-rb260gsp · 192.168.42.54 · SFP cage (side): empty</text>
+<rect x="30" y="84" width="820" height="190" rx="6" fill="#f3f4f5" stroke="#b8bec4"/>
+<text x="832" y="114" font-size="17" font-weight="800" fill="#24292f" text-anchor="end">RouterBOARD 260GSP</text>
+<rect x="50" y="126" width="72" height="126" fill="#1b1f23"/>
+<text x="86" y="146" font-size="12" fill="#f0f0f0" text-anchor="middle">Power</text>
+<circle cx="86" cy="180" r="15" fill="#3a3f45"/><circle cx="86" cy="180" r="4" fill="#d0d4d8"/>
+<text x="86" y="244" font-size="9" fill="#f0f0f0" text-anchor="middle">DC12-30V</text>
+<rect x="126" y="126" width="40" height="126" fill="#c9cdd1"/>
+<text x="146" y="146" font-size="12" fill="#3a3f45" text-anchor="middle">RES</text>
+<circle cx="146" cy="206" r="9" fill="#5b7a5b" stroke="#b42318" stroke-width="2"/>
+<rect x="168" y="126" width="40" height="126" fill="#9fd3c7"/>
+<text x="188" y="146" font-size="12" fill="#3a3f45" text-anchor="middle">PWR</text>
+<rect x="178" y="198" width="20" height="16" fill="#3fb950" stroke="#a3a9af"/>
+<rect x="210" y="126" width="40" height="126" fill="#c9cdd1"/>
+<text x="230" y="146" font-size="12" fill="#3a3f45" text-anchor="middle">ACT</text>
+<rect x="220" y="198" width="20" height="16" fill="#f6f8fa" stroke="#a3a9af"/>
+<rect x="258" y="126" width="115" height="126" fill="#9fd3c7"/>
+<rect x="373" y="126" width="459" height="126" fill="#f2d434"/>
+<rect x="262" y="152" width="552" height="74" fill="#9aa0a6"/>
+<text x="315.5" y="246" font-size="12" font-weight="600" fill="#24292f" text-anchor="middle">PoE</text>
+<text x="602.5" y="246" font-size="12" font-weight="600" fill="#24292f" text-anchor="middle">Ethernet</text>
+<text x="318.0" y="144" font-size="13" font-weight="600" fill="#24292f" text-anchor="middle">1</text>
+<rect x="266" y="156" width="104" height="70" rx="2" fill="#16191d" stroke="#2da44e" stroke-width="3"/>
+<rect x="276" y="166" width="84" height="40" fill="#2b2f34"/>
+<rect x="298.0" y="206" width="40" height="12" fill="#2b2f34"/>
+<text x="428.0" y="144" font-size="13" font-weight="600" fill="#24292f" text-anchor="middle">2</text>
+<rect x="376" y="156" width="104" height="70" rx="2" fill="#16191d" stroke="#2da44e" stroke-width="3"/>
+<rect x="386" y="166" width="84" height="40" fill="#2b2f34"/>
+<rect x="408.0" y="206" width="40" height="12" fill="#2b2f34"/>
+<text x="538.0" y="144" font-size="13" font-weight="600" fill="#24292f" text-anchor="middle">3</text>
+<rect x="486" y="156" width="104" height="70" rx="2" fill="#16191d" stroke="#6e7681" stroke-width="1"/>
+<rect x="496" y="166" width="84" height="40" fill="#2b2f34"/>
+<rect x="518.0" y="206" width="40" height="12" fill="#2b2f34"/>
+<text x="648.0" y="144" font-size="13" font-weight="600" fill="#24292f" text-anchor="middle">4</text>
+<rect x="596" y="156" width="104" height="70" rx="2" fill="#16191d" stroke="#2da44e" stroke-width="3"/>
+<rect x="606" y="166" width="84" height="40" fill="#2b2f34"/>
+<rect x="628.0" y="206" width="40" height="12" fill="#2b2f34"/>
+<text x="758.0" y="144" font-size="13" font-weight="600" fill="#24292f" text-anchor="middle">5</text>
+<rect x="706" y="156" width="104" height="70" rx="2" fill="#16191d" stroke="#2da44e" stroke-width="3"/>
+<rect x="716" y="166" width="84" height="40" fill="#2b2f34"/>
+<rect x="738.0" y="206" width="40" height="12" fill="#2b2f34"/>
+<path d="M758.0 274 V298 H882" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="758.0" cy="274" r="3" fill="#2da44e"/><circle cx="882" cy="298" r="3" fill="#2da44e"/>
+<text x="890" y="299" font-size="13" font-weight="600" fill="#1f2328">nas (nasse)</text>
+<text x="890" y="315" font-size="11" fill="#656d76">port 5 · access 42</text>
+<path d="M648.0 274 V338 H882" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="648.0" cy="274" r="3" fill="#2da44e"/><circle cx="882" cy="338" r="3" fill="#2da44e"/>
+<text x="890" y="339" font-size="13" font-weight="600" fill="#1f2328">CRS310 port 1</text>
+<text x="890" y="355" font-size="11" fill="#656d76">port 4 · trunk 42 · 52 · 62 · 69 · 72</text>
+<path d="M428.0 274 V378 H882" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="428.0" cy="274" r="3" fill="#2da44e"/><circle cx="882" cy="378" r="3" fill="#2da44e"/>
+<text x="890" y="379" font-size="13" font-weight="600" fill="#1f2328">asarim</text>
+<text x="890" y="395" font-size="11" fill="#656d76">port 2 · trunk 42 · 52 · 62 · 69 · 72</text>
+<path d="M318.0 274 V418 H882" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="318.0" cy="274" r="3" fill="#2da44e"/><circle cx="882" cy="418" r="3" fill="#2da44e"/>
+<text x="890" y="419" font-size="13" font-weight="600" fill="#1f2328">router (EdgeRouter X SFP)</text>
+<text x="890" y="435" font-size="11" fill="#656d76">port 1 · trunk 42 · 52 · 62 · 69 · 72</text>
 </svg>

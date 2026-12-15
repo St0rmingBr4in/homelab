@@ -43,15 +43,24 @@ spec:
                 supplementalGroups:
                   - 107
                   - 44
+              # server1 has the GTX 980 Ti (NVENC/NVDEC) passed through from revali.
+              nodeSelector:
+                kubernetes.io/hostname: k3s-clusterv2-server1
+              runtimeClassName: nvidia
+              jellyfin:
+                env:
+                  - name: NVIDIA_VISIBLE_DEVICES
+                    value: all
+                  - name: NVIDIA_DRIVER_CAPABILITIES
+                    value: compute,video,utility
               resources:
-                # no CPU limit: software HEVC transcode needs to burst to all idle
-                # cores to hit real-time. CPU is compressible; other pods stay
-                # protected by their own requests. Memory stays capped.
+                # no CPU limit: the GPU can't decode HEVC/VP9, so those still decode on
+                # the CPU and need to burst to idle cores. Memory stays capped.
                 limits:
-                  memory: 8Gi
+                  memory: 3Gi
                 requests:
-                  cpu: 3500m
-                  memory: 8Gi
+                  cpu: 1500m
+                  memory: 3Gi
               persistence:
                 config:
                   enabled: true
