@@ -30,3 +30,27 @@
         echo CHANGED
       register: nas_resolvers
       changed_when: "'CHANGED' in nas_resolvers.stdout"
+
+    # Immich's photo library (argocd/applications/immich). Data checksums can only be chosen at
+    # creation. NFS squashes every client to guest, like Media, so guest needs write access.
+    - name: Create the Immich share, exported to the k3s nodes
+      ansible.builtin.raw: |
+        set -eu
+        share=/volume1/Immich clients=192.168.62.0/24 ace=user:guest:allow:rwxpdDaARWc--:fd--
+        api() { out=$(/usr/syno/bin/synowebapi --exec "$@"); echo "$out" | grep -q '"success" : true' || { echo "$out" >&2; exit 1; }; }
+        if ! /usr/syno/sbin/synoshare --get Immich >/dev/null 2>&1; then
+          api api=SYNO.Core.Share method=create version=1 name='"Immich"' \
+            shareinfo='{"name":"Immich","vol_path":"/volume1","desc":"Immich photo library","hidden":false,"enable_recycle_bin":true,"recycle_bin_admin_only":true,"enable_share_cow":true,"enable_share_compress":false}'
+          echo CHANGED
+        fi
+        if ! /usr/syno/bin/synoacltool -get "$share" | grep -qF -- "$ace"; then
+          /usr/syno/bin/synoacltool -add "$share" "$ace" >/dev/null
+          echo CHANGED
+        fi
+        if ! grep -q "^$share\s$clients(" /etc/exports; then
+          api api=SYNO.Core.FileServ.NFS.SharePrivilege method=save version=1 share_name='"Immich"' \
+            rule='[{"client":"'"$clients"'","privilege":"rw","root_squash":"all_guest","async":true,"crossmnt":true,"insecure":true,"security_flavor":{"sys":true,"kerberos":false,"kerberos_integrity":false,"kerberos_privacy":false}}]'
+          echo CHANGED
+        fi
+      register: nas_immich_share
+      changed_when: "'CHANGED' in nas_immich_share.stdout"

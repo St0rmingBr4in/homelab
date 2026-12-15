@@ -49,6 +49,9 @@ spec:
                   key: DB_PASSWORD
             - name: REDIS_HOSTNAME
               value: immich-valkey
+            # Locks every admin setting in the web UI; change them in immich.json.
+            - name: IMMICH_CONFIG_FILE
+              value: /config/immich.json
           ports:
             - name: http
               containerPort: 2283
@@ -57,6 +60,9 @@ spec:
             capabilities:
               drop: [ALL]
           volumeMounts:
+            - name: config
+              mountPath: /config
+              readOnly: true
             - name: library
               mountPath: /data
             - name: cache
@@ -90,6 +96,9 @@ spec:
             limits:
               memory: 3Gi
       volumes:
+        - name: config
+          configMap:
+            name: immich-config
         - name: library
           persistentVolumeClaim:
             claimName: immich-library

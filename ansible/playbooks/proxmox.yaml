@@ -7,6 +7,23 @@
   roles:
     - role: proxmox
 
+# Proxmox's default kvm64 model lacks x86-64-v2, which Immich's machine learning needs. Neither
+# VM live-migrates (server1 holds the GPU, revali can't fit node1), so "host" costs nothing.
+- name: Give the k3s VMs the host CPU model; applies at their next restart
+  hosts: proxmox
+  gather_facts: false
+  vars:
+    k3s_vmid:
+      revali.hard.st0rmingbr4in.com: 100
+      asarim.hard.st0rmingbr4in.com: 101
+  tasks:
+    - name: Set the CPU model
+      ansible.builtin.shell: |
+        qm config {{ k3s_vmid[inventory_hostname] }} | grep -qx 'cpu: host' && exit 0
+        qm set {{ k3s_vmid[inventory_hostname] }} --cpu host && echo CHANGED
+      register: k3s_vm_cpu
+      changed_when: "'CHANGED' in k3s_vm_cpu.stdout"
+
 # asarim's iDRAC replaces its automatic fan curve with a fixed speed at every boot. In-band
 # (/dev/ipmi0) so it needs neither the iDRAC's network port nor its password.
 - name: Pin asarim's fan speed
@@ -87,12 +104,6 @@
     - name: Pass the GPU to server1 (VM 100); applies at its next restart
       ansible.builtin.command: qm set 100 --hostpci0 0000:02:00
       register: gpu_hostpci
-      changed_when: false
-
-    # The default kvm64 model lacks SSE4.2 (x86-64-v2), which Immich's machine learning needs.
-    # The GPU already pins server1 to revali, so host CPU passthrough costs no live migration.
-    - name: Give server1 (VM 100) the host CPU model; applies at its next restart
-      ansible.builtin.command: qm set 100 --cpu host
       changed_when: false
 
   # Takes effect at the next reboot, done by hand: it stops every guest on revali.

@@ -24,6 +24,9 @@
         memory-webhook-test \
 
 ANSIBLE_FLAGS  ?=
+# macOS kills Ansible's forked workers once a Vault lookup has loaded Objective-C libraries.
+export OBJC_DISABLE_INITIALIZE_FORK_SAFETY := YES
+export VAULT_ADDR ?= https://vault.st0rmingbr4in.com
 TF_AUTHENTIK_DIR    := terraform/authentik
 TF_DIR              := $(TF_AUTHENTIK_DIR)
 TF_TFE_DIR          := terraform/tfe
@@ -224,8 +227,6 @@ ansible-edgerouter: ## Run edgerouter playbook (check+diff on PRs, uses 1Passwor
 	if [ -z "$${VAULT_TOKEN:-}" ]; then \
 		export VAULT_TOKEN="$$(security find-generic-password -a "$$USER" -s vault-token -w 2>/dev/null)"; \
 	fi; \
-	export VAULT_ADDR="$${VAULT_ADDR:-https://vault.st0rmingbr4in.com}"; \
-	export OBJC_DISABLE_INITIALIZE_FORK_SAFETY=YES; \
 	if [ "$${CHECK_MODE:-}" = "true" ] || [ "$${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then \
 		cd ansible && ansible-playbook playbooks/edgerouter.yaml --check --diff $(ANSIBLE_FLAGS); \
 	else \
@@ -241,7 +242,7 @@ ansible-rb260gsp-setup: ## Fetch the SwOS Ansible module + python lib for the rb
 	curl -fsSL -o ansible/roles/rb260gsp/library/swos.py \
 		https://raw.githubusercontent.com/lanrat/python-mikrotik-swos/master/ansible/swos.py
 
-ansible-rb260gsp: ## Apply RB260GSP SwOS config (CHECK_MODE=true for --check/diff). ALWAYS check first.
+ansible-rb260gsp: ## Apply RB260GSP SwOS config (CHECK_MODE=true for --check/diff). ALWAYS check first. Needs a Vault token.
 	@if [ "$${CHECK_MODE:-false}" = "true" ]; then \
 		cd ansible && ansible-playbook playbooks/rb260gsp.yaml --check --diff $(ANSIBLE_FLAGS); \
 	else \
@@ -251,7 +252,7 @@ ansible-rb260gsp: ## Apply RB260GSP SwOS config (CHECK_MODE=true for --check/dif
 ansible-rb260gsp-check: ## Run rb260gsp playbook in check/diff mode (local dev)
 	CHECK_MODE=true $(MAKE) ansible-rb260gsp
 
-ansible-crs310: ## Apply CRS310 RouterOS config (CHECK_MODE=true for --check/diff). ALWAYS check first. Needs `op` signed in.
+ansible-crs310: ## Apply CRS310 RouterOS config (CHECK_MODE=true for --check/diff). ALWAYS check first. Needs a Vault token.
 	@if [ "$${CHECK_MODE:-false}" = "true" ]; then \
 		cd ansible && ansible-playbook playbooks/crs310.yaml --check --diff $(ANSIBLE_FLAGS); \
 	else \
@@ -261,10 +262,10 @@ ansible-crs310: ## Apply CRS310 RouterOS config (CHECK_MODE=true for --check/dif
 ansible-crs310-check: ## Run crs310 playbook in check/diff mode (local dev)
 	CHECK_MODE=true $(MAKE) ansible-crs310
 
-ansible-nas: ## Configure the NAS. Needs `op` signed in.
+ansible-nas: ## Configure the NAS. Needs a Vault token.
 	cd ansible && ansible-playbook playbooks/nas.yaml $(ANSIBLE_FLAGS)
 
-ansible-qdevice: ## Set up the NAS quorum device for the Proxmox cluster. Needs `op` signed in.
+ansible-qdevice: ## Set up the NAS quorum device for the Proxmox cluster. Needs a Vault token.
 	cd ansible && ansible-playbook playbooks/qdevice.yaml $(ANSIBLE_FLAGS)
 
 ansible-install-inlet: ## Install Ansible + collections for the inlet playbook

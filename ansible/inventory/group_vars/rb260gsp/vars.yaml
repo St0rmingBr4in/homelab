@@ -12,7 +12,5 @@ ansible_host: 192.168.42.54
 
 rb260gsp_admin_user: admin
 
-# Admin password — stored in 1Password (same as the other switches). Read locally
-# via the `op` CLI, matching the edgerouter's 1Password-agent workflow. Sign in
-# with `op signin` (or have the desktop app unlocked) before running the playbook.
-rb260gsp_admin_password: "{{ lookup('community.general.onepassword', 'sw-RB260GSP CSS106-1G-4P-1S', field='password', vault='Private') }}"
+# Also kept in 1Password ("sw-RB260GSP CSS106-1G-4P-1S"); rotate both together.
+rb260gsp_admin_password: "{{ lookup('community.hashi_vault.hashi_vault', 'secret/data/rb260gsp')['admin_password'] }}"

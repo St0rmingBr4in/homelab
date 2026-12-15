@@ -12,6 +12,12 @@ resources:
   - tailscale-ingress.yaml
   - public-proxy.yaml
 
+configMapGenerator:
+  - name: immich-config
+    namespace: prod-immich
+    files:
+      - immich.json
+
 labels:
   - pairs:
       app.kubernetes.io/part-of: immich

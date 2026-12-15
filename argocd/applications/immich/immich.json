@@ -1,0 +1,10 @@
+{
+  "server": {
+    "externalDomain": "https://photos.st0rmingbr4in.com"
+  },
+  "storageTemplate": {
+    "enabled": true,
+    "hashVerificationEnabled": true,
+    "template": "{{y}}/{{y}}-{{MM}}/{{filename}}"
+  }
+}

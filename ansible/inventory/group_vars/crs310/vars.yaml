@@ -8,7 +8,5 @@ ansible_network_os: community.routeros.routeros
 ansible_user: admin
 ansible_python_interpreter: "{{ ansible_playbook_python }}"
 
-# Admin password from 1Password, read locally via the `op` CLI — same workflow as
-# the rb260gsp role. Sign in first: `op signin` (or unlock the 1Password desktop
-# app). NOTE: verify the item name below matches your vault entry for this switch.
-ansible_password: "{{ lookup('community.general.onepassword', 'mikrotik switch', field='password', vault='Private') }}"
+# Also kept in 1Password ("mikrotik switch"); rotate both together.
+ansible_password: "{{ lookup('community.hashi_vault.hashi_vault', 'secret/data/crs310')['admin_password'] }}"
