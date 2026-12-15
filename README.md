@@ -39,11 +39,11 @@ A green LED marks a port with link.
 
 ![RB260GSP ports](docs/network/rb260gsp.svg)
 
-| Port | Plugged into | VLANs |
-|------|--------------|-------|
-| 1 | router (EdgeRouter X SFP) | trunk 42, 52, 62, 69, 72 |
-| 2 | asarim | trunk 42, 52, 62, 69, 72 |
-| 3 | nothing | trunk 42, 52, 62, 69, 72 |
-| 4 | CRS310 port 1 | trunk 42, 52, 62, 69, 72 |
-| 5 | nas (nasse) | access 42 |
-| SFP | nothing | none |
+| Port | Name on switch | Plugged into | VLANs |
+|------|----------------|--------------|-------|
+| 1 | `router` | router (EdgeRouter X SFP) | trunk 42, 52, 62, 69, 72 |
+| 2 | `asarim` | asarim | trunk 42, 52, 62, 69, 72 |
+| 3 | `spare` | nothing | trunk 42, 52, 62, 69, 72 |
+| 4 | `crs310` | CRS310 port 1 | trunk 42, 52, 62, 69, 72 |
+| 5 | `nas` | nas (nasse) | access 42 |
+| SFP | `SFP` | nothing | none |

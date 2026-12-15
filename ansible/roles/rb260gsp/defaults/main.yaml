@@ -15,6 +15,9 @@
 # Trunks carry all five tagged with PVID 1 (native VLAN 1 is unused, matching
 # the Cisco where VLAN 1 was absent from every `switchport trunk allowed vlan`).
 
+# Shown in SwOS's Link tab, P1 to P6 (SFP).
+rb260gsp_port_names: [router, asarim, spare, crs310, nas, SFP]
+
 rb260gsp_swos_config:
   system:
     # Documentation-only on the module; the mgmt IP/VLAN is set on the SwOS

@@ -9,6 +9,37 @@
 # SwOS applies + persists changes immediately (no commit/rollback like RouterOS),
 # so ALWAYS run `make ansible-rb260gsp-check` first and read the diff.
 
+# The swos library can't parse this firmware's link table, so names go through SwOS's own
+# HTTP endpoint: everything read from link.b is posted back unchanged except the names.
+- name: Name the ports
+  delegate_to: localhost
+  tags: [names]
+  module_defaults:
+    ansible.builtin.uri:
+      url: "http://{{ ansible_host }}/link.b"
+      url_username: "{{ rb260gsp_admin_user }}"
+      url_password: "{{ rb260gsp_admin_password }}"
+  vars:
+    rb260gsp_names_field: >-
+      nm:[{% for n in rb260gsp_port_names %}'{{ n.encode('utf-8').hex() }}'{{ '' if loop.last else ',' }}{% endfor %}]
+  block:
+    - name: Read port settings
+      ansible.builtin.uri:
+        return_content: true
+      register: rb260gsp_link
+      check_mode: false
+      # Without the name list the replace below would silently post the table unchanged.
+      failed_when: rb260gsp_link.content is not search('nm:\\[')
+
+    - name: Write the port names
+      ansible.builtin.uri:
+        method: POST
+        body: "{{ rb260gsp_link.content | regex_replace('nm:\\[[^]]*\\]', rb260gsp_names_field) }}"
+        headers:
+          Content-Type: text/plain
+      when: rb260gsp_link.content is not search(rb260gsp_names_field | regex_escape)
+      changed_when: true
+
 - name: Ensure backup directory exists
   ansible.builtin.file:
     path: "{{ role_path }}/files/backups"
