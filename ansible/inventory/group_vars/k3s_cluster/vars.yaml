@@ -16,6 +16,10 @@ k3s_server:
     - gateway-api-crd
   tls-san:
     - 192.168.72.2
+  # revali has little RAM: keep server1 for GPU pods (nodeSelector) and the control plane.
+  # k3s only applies this at registration; on the live node: kubectl taint node k3s-clusterv2-server1 gpu=true:PreferNoSchedule
+  node-taint:
+    - gpu=true:PreferNoSchedule
   kubelet-arg:
     - eviction-hard=memory.available<100Mi,nodefs.available<10%,nodefs.inodesFree<5%
     - eviction-soft=memory.available<200Mi,nodefs.available<15%
