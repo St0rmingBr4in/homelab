@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="368" viewBox="0 0 1120 368" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<defs><linearGradient id="metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e6e8ea"/><stop offset="1" stop-color="#9ea3a8"/></linearGradient></defs>
+<rect x="0.5" y="0.5" width="1119" height="367" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="30" y="34" font-size="17" font-weight="600" fill="#1f2328">Ubiquiti EdgeRouter X SFP</text>
+<text x="30" y="54" font-size="12" fill="#656d76">router · 192.168.42.1</text>
+<rect x="30" y="84" width="760" height="130" rx="4" fill="#26282b" stroke="#111"/>
+<text x="62" y="160" font-size="28" font-weight="800" fill="#f0f0f0" text-anchor="middle">U</text>
+<text x="158.0" y="108" font-size="11" fill="#e6e6e6" text-anchor="middle">eth5/SFP</text>
+<rect x="110" y="118" width="96" height="58" rx="2" fill="url(#metal)" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="118" y="126" width="80" height="40" fill="#1b1d20"/>
+<rect x="140" y="168" width="36" height="10" fill="#4a4e53"/>
+<rect x="260" y="102" width="84" height="80" rx="2" fill="#151618"/>
+<rect x="264" y="106" width="76" height="72" rx="2" fill="url(#metal)" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="274" y="118" width="56" height="48" fill="#2b2d30"/>
+<rect x="290.0" y="114" width="24" height="6" fill="#2b2d30"/>
+<rect x="284.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="288.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="293.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="297.8" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="302.4" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="307.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="311.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="316.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="268" y="110" width="10" height="4" fill="#2da44e"/>
+<text x="302.0" y="202" font-size="12" fill="#e6e6e6" text-anchor="middle">eth0</text>
+<rect x="358" y="102" width="84" height="80" rx="2" fill="#151618"/>
+<rect x="362" y="106" width="76" height="72" rx="2" fill="url(#metal)" stroke="#6e7681" stroke-width="1"/>
+<rect x="372" y="118" width="56" height="48" fill="#2b2d30"/>
+<rect x="388.0" y="114" width="24" height="6" fill="#2b2d30"/>
+<rect x="382.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="386.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="391.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="395.8" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="400.4" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="405.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="409.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="414.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="366" y="110" width="10" height="4" fill="#5a5e63"/>
+<text x="400.0" y="202" font-size="12" fill="#e6e6e6" text-anchor="middle">eth1</text>
+<rect x="456" y="102" width="84" height="80" rx="2" fill="#151618"/>
+<rect x="460" y="106" width="76" height="72" rx="2" fill="url(#metal)" stroke="#6e7681" stroke-width="1"/>
+<rect x="470" y="118" width="56" height="48" fill="#2b2d30"/>
+<rect x="486.0" y="114" width="24" height="6" fill="#2b2d30"/>
+<rect x="480.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="484.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="489.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="493.8" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="498.4" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="503.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="507.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="512.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="464" y="110" width="10" height="4" fill="#5a5e63"/>
+<text x="498.0" y="202" font-size="12" fill="#e6e6e6" text-anchor="middle">eth2</text>
+<rect x="554" y="102" width="84" height="80" rx="2" fill="#151618"/>
+<rect x="558" y="106" width="76" height="72" rx="2" fill="url(#metal)" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="568" y="118" width="56" height="48" fill="#2b2d30"/>
+<rect x="584.0" y="114" width="24" height="6" fill="#2b2d30"/>
+<rect x="578.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="582.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="587.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="591.8" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="596.4" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="601.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="605.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="610.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="562" y="110" width="10" height="4" fill="#2da44e"/>
+<text x="596.0" y="202" font-size="12" fill="#e6e6e6" text-anchor="middle">eth3</text>
+<rect x="652" y="102" width="84" height="80" rx="2" fill="#151618"/>
+<rect x="656" y="106" width="76" height="72" rx="2" fill="url(#metal)" stroke="#6e7681" stroke-width="1"/>
+<rect x="666" y="118" width="56" height="48" fill="#2b2d30"/>
+<rect x="682.0" y="114" width="24" height="6" fill="#2b2d30"/>
+<rect x="676.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="680.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="685.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="689.8" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="694.4" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="699.0" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="703.6" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="708.2" y="142" width="2" height="12" fill="#d4a72c"/>
+<rect x="660" y="110" width="10" height="4" fill="#5a5e63"/>
+<text x="694.0" y="202" font-size="12" fill="#e6e6e6" text-anchor="middle">eth4</text>
+<path d="M596.0 214 V238 H822" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="596.0" cy="214" r="3" fill="#2da44e"/><circle cx="822" cy="238" r="3" fill="#2da44e"/>
+<text x="830" y="239" font-size="13" font-weight="600" fill="#1f2328">unidentified device (100 Mb/s)</text>
+<text x="830" y="255" font-size="11" fill="#656d76">eth3 · access 69</text>
+<path d="M302.0 214 V278 H822" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="302.0" cy="214" r="3" fill="#2da44e"/><circle cx="822" cy="278" r="3" fill="#2da44e"/>
+<text x="830" y="279" font-size="13" font-weight="600" fill="#1f2328">RB260GSP port 1</text>
+<text x="830" y="295" font-size="11" fill="#656d76">eth0 · trunk 42 · 52 · 62 · 69</text>
+<path d="M158.0 214 V318 H822" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="158.0" cy="214" r="3" fill="#2da44e"/><circle cx="822" cy="318" r="3" fill="#2da44e"/>
+<text x="830" y="319" font-size="13" font-weight="600" fill="#1f2328">WAN: fiber ONT</text>
+<text x="830" y="335" font-size="11" fill="#656d76">eth5 · VLAN 832, DHCP</text>
+</svg>

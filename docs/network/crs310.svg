@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1330" height="534" viewBox="0 0 1330 534" font-family="-apple-system,Segoe UI,Helvetica,Arial,sans-serif">
+<defs><pattern id="vent" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(-40)"><rect width="9" height="22" fill="#1b1f23"/></pattern></defs>
+<rect x="0.5" y="0.5" width="1329" height="533" rx="12" fill="#ffffff" stroke="#d0d7de"/>
+<text x="30" y="34" font-size="17" font-weight="600" fill="#1f2328">MikroTik CRS310-8G+2S+IN</text>
+<text x="30" y="54" font-size="12" fill="#656d76">sw-crs310 · 192.168.42.62</text>
+<rect x="30" y="204" width="1000" height="220" rx="6" fill="#eef0f2" stroke="#b8bec4"/>
+<rect x="60" y="226" width="350" height="70" fill="url(#vent)"/>
+<rect x="770" y="226" width="230" height="70" fill="url(#vent)"/>
+<text x="62" y="326" font-size="15" font-weight="700" letter-spacing="3" fill="#24292f">MIKROTIK</text>
+<text x="175" y="326" font-size="11" fill="#57606a">| CRS310-8G+2S+IN</text>
+<circle cx="155" cy="369" r="9" fill="#3a3f45"/>
+<text x="155" y="410" font-size="11" fill="#656d76" text-anchor="middle">Reset</text>
+<rect x="275" y="344" width="36" height="44" rx="2" fill="#1b1f23"/><circle cx="293" cy="366" r="9" fill="#3a3f45"/>
+<text x="293" y="410" font-size="11" fill="#656d76" text-anchor="middle">18-57 V</text>
+<rect x="326" y="338" width="30" height="50" rx="4" fill="#d6d9dc" stroke="#8c959f"/><rect x="335" y="344" width="12" height="38" fill="#f6f8fa" stroke="#8c959f"/>
+<text x="341" y="410" font-size="11" fill="#656d76" text-anchor="middle">USB</text>
+<circle cx="382" cy="374" r="6" fill="#2f6fde"/>
+<text x="382" y="410" font-size="11" fill="#656d76" text-anchor="middle">PWR</text>
+<path d="M450 234 v-8 H742 v8" fill="none" stroke="#57606a" stroke-width="1.5"/>
+<rect x="544.0" y="218" width="104" height="16" fill="#eef0f2"/>
+<text x="596.0" y="231" font-size="12" fill="#57606a" text-anchor="middle">2.5G Ethernet</text>
+<rect x="450" y="256" width="292" height="128" rx="3" fill="#8c959f"/>
+<rect x="460" y="324" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="467" y="333" width="48" height="32" fill="#16191d"/>
+<rect x="482.0" y="365" width="18" height="5" fill="#16191d"/>
+<rect x="463" y="367" width="9" height="5" fill="#2da44e"/>
+<rect x="510" y="367" width="9" height="5" fill="#9a8f6a"/>
+<text x="491.0" y="410" font-size="13" fill="#57606a" text-anchor="middle">1</text>
+<rect x="460" y="266" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="467" y="275" width="48" height="32" fill="#16191d"/>
+<rect x="482.0" y="270" width="18" height="5" fill="#16191d"/>
+<rect x="463" y="268" width="9" height="5" fill="#2da44e"/>
+<rect x="510" y="268" width="9" height="5" fill="#9a8f6a"/>
+<text x="491.0" y="251" font-size="13" fill="#57606a" text-anchor="middle">2</text>
+<rect x="530" y="324" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#a3a9af" stroke-width="1"/>
+<rect x="537" y="333" width="48" height="32" fill="#16191d"/>
+<rect x="552.0" y="365" width="18" height="5" fill="#16191d"/>
+<rect x="533" y="367" width="9" height="5" fill="#7d8590"/>
+<rect x="580" y="367" width="9" height="5" fill="#9a8f6a"/>
+<text x="561.0" y="410" font-size="13" fill="#57606a" text-anchor="middle">3</text>
+<rect x="530" y="266" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#a3a9af" stroke-width="1"/>
+<rect x="537" y="275" width="48" height="32" fill="#16191d"/>
+<rect x="552.0" y="270" width="18" height="5" fill="#16191d"/>
+<rect x="533" y="268" width="9" height="5" fill="#7d8590"/>
+<rect x="580" y="268" width="9" height="5" fill="#9a8f6a"/>
+<text x="561.0" y="251" font-size="13" fill="#57606a" text-anchor="middle">4</text>
+<rect x="600" y="324" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#a3a9af" stroke-width="1"/>
+<rect x="607" y="333" width="48" height="32" fill="#16191d"/>
+<rect x="622.0" y="365" width="18" height="5" fill="#16191d"/>
+<rect x="603" y="367" width="9" height="5" fill="#7d8590"/>
+<rect x="650" y="367" width="9" height="5" fill="#9a8f6a"/>
+<text x="631.0" y="410" font-size="13" fill="#57606a" text-anchor="middle">5</text>
+<rect x="600" y="266" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="607" y="275" width="48" height="32" fill="#16191d"/>
+<rect x="622.0" y="270" width="18" height="5" fill="#16191d"/>
+<rect x="603" y="268" width="9" height="5" fill="#2da44e"/>
+<rect x="650" y="268" width="9" height="5" fill="#9a8f6a"/>
+<text x="631.0" y="251" font-size="13" fill="#57606a" text-anchor="middle">6</text>
+<rect x="670" y="324" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="677" y="333" width="48" height="32" fill="#16191d"/>
+<rect x="692.0" y="365" width="18" height="5" fill="#16191d"/>
+<rect x="673" y="367" width="9" height="5" fill="#2da44e"/>
+<rect x="720" y="367" width="9" height="5" fill="#9a8f6a"/>
+<text x="701.0" y="410" font-size="13" fill="#57606a" text-anchor="middle">7</text>
+<rect x="670" y="266" width="62" height="50" rx="2" fill="#d6d9dc" stroke="#2da44e" stroke-width="2.5"/>
+<rect x="677" y="275" width="48" height="32" fill="#16191d"/>
+<rect x="692.0" y="270" width="18" height="5" fill="#16191d"/>
+<rect x="673" y="268" width="9" height="5" fill="#2da44e"/>
+<rect x="720" y="268" width="9" height="5" fill="#9a8f6a"/>
+<text x="701.0" y="251" font-size="13" fill="#57606a" text-anchor="middle">8</text>
+<text x="788" y="322" font-size="9" fill="#656d76">ACT</text><text x="852" y="322" font-size="9" fill="#656d76">10G</text>
+<rect x="790" y="328" width="12" height="12" fill="#3a3f45"/><rect x="854" y="328" width="12" height="12" fill="#3a3f45"/>
+<rect x="780" y="348" width="96" height="44" rx="2" fill="#c3c8cd" stroke="#8c959f"/><rect x="788" y="356" width="80" height="26" fill="#5b636b"/>
+<text x="828" y="410" font-size="12" fill="#57606a" text-anchor="middle">SFP+ 1</text>
+<text x="908" y="322" font-size="9" fill="#656d76">ACT</text><text x="972" y="322" font-size="9" fill="#656d76">10G</text>
+<rect x="910" y="328" width="12" height="12" fill="#3a3f45"/><rect x="974" y="328" width="12" height="12" fill="#3a3f45"/>
+<rect x="900" y="348" width="96" height="44" rx="2" fill="#c3c8cd" stroke="#8c959f"/><rect x="908" y="356" width="80" height="26" fill="#5b636b"/>
+<text x="948" y="410" font-size="12" fill="#57606a" text-anchor="middle">SFP+ 2</text>
+<path d="M701.0 204 V182 H1062" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="701.0" cy="204" r="3" fill="#2da44e"/><circle cx="1062" cy="182" r="3" fill="#2da44e"/>
+<text x="1070" y="183" font-size="13" font-weight="600" fill="#1f2328">powerhouse (PC)</text>
+<text x="1070" y="199" font-size="11" fill="#656d76">port 8 · access 69</text>
+<path d="M631.0 204 V142 H1062" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="631.0" cy="204" r="3" fill="#2da44e"/><circle cx="1062" cy="142" r="3" fill="#2da44e"/>
+<text x="1070" y="143" font-size="13" font-weight="600" fill="#1f2328">U6-Lite access point</text>
+<text x="1070" y="159" font-size="11" fill="#656d76">port 6 · access 69</text>
+<path d="M491.0 204 V102 H1062" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="491.0" cy="204" r="3" fill="#2da44e"/><circle cx="1062" cy="102" r="3" fill="#2da44e"/>
+<text x="1070" y="103" font-size="13" font-weight="600" fill="#1f2328">revali</text>
+<text x="1070" y="119" font-size="11" fill="#656d76">port 2 · trunk 42 · 52 · 62 · 69 · 72</text>
+<path d="M701.0 424 V448 H1062" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="701.0" cy="424" r="3" fill="#2da44e"/><circle cx="1062" cy="448" r="3" fill="#2da44e"/>
+<text x="1070" y="449" font-size="13" font-weight="600" fill="#1f2328">unidentified device</text>
+<text x="1070" y="465" font-size="11" fill="#656d76">port 7 · access 69</text>
+<path d="M491.0 424 V488 H1062" fill="none" stroke="#2da44e" stroke-width="1.6"/>
+<circle cx="491.0" cy="424" r="3" fill="#2da44e"/><circle cx="1062" cy="488" r="3" fill="#2da44e"/>
+<text x="1070" y="489" font-size="13" font-weight="600" fill="#1f2328">RB260GSP port 4</text>
+<text x="1070" y="505" font-size="11" fill="#656d76">port 1 · trunk 42 · 52 · 62 · 69</text>
+</svg>

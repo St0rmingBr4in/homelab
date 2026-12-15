@@ -6,7 +6,7 @@
 # Port map (1:1 from the Cisco, Gi1/0/21 dropped, asarim-bmc left disconnected):
 #   P1  <- Gi1/0/23  router        trunk  42,52,62,69,72
 #   P2  <- Gi1/0/9   asarim        trunk  42,52,62,69,72
-#   P3  <- Gi1/0/14  pve-5         trunk  42,52,62,69,72
+#   P3  <- Gi1/0/14  unused        trunk  42,52,62,69,72
 #   P4  <- Gi1/0/22  switch 2.5    trunk  42,52,62,69,72   (CRS310 uplink)
 #   P5  <- Gi1/0/24  nas           access 42
 #   P6  (SFP)        unused        disabled
@@ -29,7 +29,7 @@ rb260gsp_swos_config:
   port_config:
     1: { mode: trunk, native_vlan: 1, vlan_group: uplink }   # router
     2: { mode: trunk, native_vlan: 1, vlan_group: uplink }   # asarim
-    3: { mode: trunk, native_vlan: 1, vlan_group: uplink }   # pve-5
+    3: { mode: trunk, native_vlan: 1, vlan_group: uplink }   # unused
     4: { mode: trunk, native_vlan: 1, vlan_group: uplink }   # switch 2.5 (CRS310)
     5: { mode: access, vlan: 42 }                            # nas
     # P6 (SFP) is unused — left at its SwOS default with no VLAN membership.

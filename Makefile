@@ -235,7 +235,7 @@ ansible-edgerouter-check: ## Run edgerouter playbook in check/diff mode (local d
 	CHECK_MODE=true $(MAKE) ansible-edgerouter
 
 ansible-rb260gsp-setup: ## Fetch the SwOS Ansible module + python lib for the rb260gsp playbook
-	pip install python-mikrotik-swos
+	pip install "git+https://github.com/lanrat/python-mikrotik-swos"
 	mkdir -p ansible/roles/rb260gsp/library
 	curl -fsSL -o ansible/roles/rb260gsp/library/swos.py \
 		https://raw.githubusercontent.com/lanrat/python-mikrotik-swos/master/ansible/swos.py

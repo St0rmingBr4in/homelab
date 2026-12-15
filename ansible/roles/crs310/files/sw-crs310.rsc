@@ -10,8 +10,7 @@ set [ find default-name=ether3 ] name=asarim
 set [ find default-name=ether4 ] name=bmc-asarim
 set [ find default-name=ether7 ] name=guest
 set [ find default-name=ether6 ] name=guest-spare
-set [ find default-name=ether8 ] name=pc-clem
-set [ find default-name=ether5 ] name=pve-5
+set [ find default-name=ether8 ] name=powerhouse
 set [ find default-name=ether2 ] name=revali
 set [ find default-name=ether1 ] name=trunk-to-uplink
 /interface vlan
@@ -36,13 +35,11 @@ add bridge=bridge comment=defconf interface=asarim internal-path-cost=10 \
     path-cost=10 pvid=42
 add bridge=bridge comment=defconf interface=bmc-asarim internal-path-cost=10 \
     path-cost=10 pvid=52
-add bridge=bridge comment=defconf interface=pve-5 internal-path-cost=10 \
-    path-cost=10 pvid=42
 add bridge=bridge comment=defconf interface=guest-spare internal-path-cost=10 \
     path-cost=10 pvid=69
 add bridge=bridge comment=defconf interface=guest internal-path-cost=10 \
     path-cost=10 pvid=69
-add bridge=bridge comment=defconf interface=pc-clem internal-path-cost=10 \
+add bridge=bridge comment=defconf interface=powerhouse internal-path-cost=10 \
     path-cost=10 pvid=69
 add bridge=bridge comment=defconf interface=sfp-sfpplus1 internal-path-cost=\
     10 path-cost=10
@@ -51,11 +48,11 @@ add bridge=bridge comment=defconf interface=sfp-sfpplus2 internal-path-cost=\
 /ip firewall connection tracking
 set udp-timeout=10s
 /interface bridge vlan
-add bridge=bridge tagged=trunk-to-uplink untagged=asarim,pve-5 vlan-ids=42
+add bridge=bridge tagged=trunk-to-uplink untagged=asarim vlan-ids=42
 add bridge=bridge tagged=trunk-to-uplink untagged=bmc-asarim vlan-ids=52
-add bridge=bridge tagged=trunk-to-uplink untagged=asarim,pve-5 vlan-ids=62
-add bridge=bridge tagged=trunk-to-uplink untagged=guest,pc-clem,guest-spare \
-    vlan-ids=69
+add bridge=bridge tagged=trunk-to-uplink untagged=asarim vlan-ids=62
+add bridge=bridge tagged=trunk-to-uplink untagged=\
+    guest,powerhouse,guest-spare vlan-ids=69
 add bridge=bridge tagged=bridge vlan-ids=42,52,62,69,72
 add bridge=bridge tagged=trunk-to-uplink,revali untagged=bridge vlan-ids=1
 add bridge=bridge comment="revali proxmox trunk" tagged=revali vlan-ids=\
@@ -65,10 +62,9 @@ add interface=trunk-to-uplink list=WAN
 add interface=revali list=LAN
 add interface=asarim list=LAN
 add interface=bmc-asarim list=LAN
-add interface=pve-5 list=LAN
 add interface=guest-spare list=LAN
 add interface=guest list=LAN
-add interface=pc-clem list=LAN
+add interface=powerhouse list=LAN
 add interface=sfp-sfpplus1 list=LAN
 add interface=sfp-sfpplus2 list=LAN
 /ip dhcp-client

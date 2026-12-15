@@ -109,7 +109,7 @@ firewall {
 }
 interfaces {
     ethernet eth0 {
-        description Local
+        description rb260gsp
         duplex auto
         poe {
             output off
@@ -117,17 +117,17 @@ interfaces {
         speed auto
     }
     ethernet eth1 {
-        description Local
+        description spare
         duplex auto
         speed auto
     }
     ethernet eth2 {
-        description Local
+        description spare
         duplex auto
         speed auto
     }
     ethernet eth3 {
-        description Local
+        description "guest device"
         duplex auto
         poe {
             output off
@@ -135,7 +135,7 @@ interfaces {
         speed auto
     }
     ethernet eth4 {
-        description Local
+        description spare
         duplex auto
         poe {
             output off
@@ -143,6 +143,7 @@ interfaces {
         speed auto
     }
     ethernet eth5 {
+        description wan-fiber
         duplex auto
         ip {
         }
@@ -431,10 +432,6 @@ service {
                     ip-address 192.168.69.12
                     mac-address a4:f0:1f:09:99:e8
                 }
-                static-mapping pve-5 {
-                    ip-address 192.168.69.50
-                    mac-address dc:9c:52:07:9f:31
-                }
                 static-mapping voron24 {
                     ip-address 192.168.69.99
                     mac-address dc:a6:32:2f:99:7e
@@ -458,10 +455,6 @@ service {
                 static-mapping powerhouse {
                     ip-address 192.168.42.53
                     mac-address 00:15:5d:45:49:06
-                }
-                static-mapping pve-5 {
-                    ip-address 192.168.42.35
-                    mac-address DC:9C:52:07:9F:31
                 }
                 static-mapping revali {
                     ip-address 192.168.42.36
