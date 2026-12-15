@@ -89,6 +89,12 @@
       register: gpu_hostpci
       changed_when: false
 
+    # The default kvm64 model lacks SSE4.2 (x86-64-v2), which Immich's machine learning needs.
+    # The GPU already pins server1 to revali, so host CPU passthrough costs no live migration.
+    - name: Give server1 (VM 100) the host CPU model; applies at its next restart
+      ansible.builtin.command: qm set 100 --cpu host
+      changed_when: false
+
   # Takes effect at the next reboot, done by hand: it stops every guest on revali.
   handlers:
     - name: Update grub

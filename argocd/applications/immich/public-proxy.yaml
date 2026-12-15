@@ -32,7 +32,12 @@ spec:
             allowPrivilegeEscalation: false
             capabilities:
               drop: [ALL]
+          # /share/healthcheck also fails while Immich is down; a restart wouldn't fix that.
           livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          readinessProbe:
             httpGet:
               path: /share/healthcheck
               port: http
