@@ -1,0 +1,32 @@
+# Layered on datadog-values.yaml for the agent on server1, the only node with the
+# nvidia runtime GPU monitoring needs. It joins the main release's Cluster Agent.
+datadog:
+  # The main release already runs these cluster-wide pieces.
+  operator:
+    enabled: false
+  instrumentationCrd:
+    enabled: false
+  kubeStateMetricsCore:
+    enabled: false
+  gpuMonitoring:
+    enabled: true
+    runtimeClassName: nvidia
+
+agents:
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: In
+                values:
+                  - k3s-clusterv2-server1
+
+clusterAgent:
+  enabled: false
+
+existingClusterAgent:
+  join: true
+  tokenSecretName: datadog-cluster-agent
+  serviceName: datadog-cluster-agent
