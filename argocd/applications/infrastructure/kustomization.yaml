@@ -20,6 +20,7 @@ resources:
 
   # Monitoring & DNS
   - datadog/applicationset.yaml
+  - datadog-gpu/applicationset.yaml
   - pihole/applicationset.yaml
 
   # Authentication

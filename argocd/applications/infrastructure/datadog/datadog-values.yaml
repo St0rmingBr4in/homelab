@@ -130,6 +130,17 @@ agents:
           cpu: 50m
           memory: 150Mi
 
+  # server1 runs the GPU agent from the datadog-gpu release instead.
+  affinity:
+    nodeAffinity:
+      requiredDuringSchedulingIgnoredDuringExecution:
+        nodeSelectorTerms:
+          - matchExpressions:
+              - key: kubernetes.io/hostname
+                operator: NotIn
+                values:
+                  - k3s-clusterv2-server1
+
   # Node tolerations for scheduling
   tolerations:
     - effect: NoSchedule
