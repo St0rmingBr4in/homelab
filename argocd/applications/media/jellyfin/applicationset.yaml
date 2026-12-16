@@ -57,10 +57,10 @@ spec:
                 # no CPU limit: the GPU can't decode HEVC/VP9, so those still decode on
                 # the CPU and need to burst to idle cores. Memory stays capped.
                 limits:
-                  memory: 3Gi
+                  memory: 4Gi
                 requests:
                   cpu: 1500m
-                  memory: 3Gi
+                  memory: 4Gi
               persistence:
                 config:
                   enabled: true
