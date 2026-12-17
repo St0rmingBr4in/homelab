@@ -1,0 +1,118 @@
+---
+- name: Install the doorbell's packages
+  ansible.builtin.apt:
+    name: [alsa-utils, comitup, python3-gpiozero, python3-lgpio, python3-pychromecast]
+    cache_valid_time: 86400
+
+# The Pi 3 chip (BCM43430) can't do WPA3: hiding SAE and MFP from wpa_supplicant makes it use
+# WPA2-PSK on WPA2/WPA3 networks. Only the kernel command line works, modprobe.d loads too late.
+- name: Force WPA2 in the wifi driver
+  ansible.builtin.replace:
+    path: /boot/firmware/cmdline.txt
+    regexp: '^(\S.*?)(?: brcmfmac\.\S+)*$'
+    replace: '\1 brcmfmac.feature_disable=0x82800 brcmfmac.roamoff=1'
+  notify: Reboot
+
+- name: Turn off wifi power save, which drops the Pi 3 off the network
+  ansible.builtin.copy:
+    src: wifi-powersave-off.conf
+    dest: /etc/NetworkManager/conf.d/wifi-powersave-off.conf
+    mode: "0644"
+
+- name: Configure the home wifi
+  ansible.builtin.template:
+    src: wifi.nmconnection.j2
+    dest: "/etc/NetworkManager/system-connections/{{ sonnette_wifi_ssid }}.nmconnection"
+    mode: "0600"
+  diff: false  # holds the wifi password
+  notify: Reload NetworkManager connections
+
+- name: Name the fallback hotspot after the Pi
+  ansible.builtin.lineinfile:
+    path: /etc/comitup.conf
+    regexp: '^#? *ap_name:'
+    line: 'ap_name: blue-sonnette-<nnn>'
+
+# Comitup's hotspot only starts when no wifi was joined after boot: its portal then picks another network.
+- name: Install the comitup fallback
+  ansible.builtin.copy:
+    src: comitup-fallback.service
+    dest: /etc/systemd/system/comitup-fallback.service
+    mode: "0644"
+  notify: Reload systemd
+
+- name: Don't start comitup at boot
+  ansible.builtin.systemd_service:
+    name: comitup
+    enabled: false
+
+- name: Enable the comitup fallback
+  ansible.builtin.systemd_service:
+    name: comitup-fallback
+    enabled: true
+    daemon_reload: true
+
+- name: Reboot on a kernel or systemd hang with the hardware watchdog
+  ansible.builtin.copy:
+    src: watchdog.conf
+    dest: /etc/systemd/system.conf.d/watchdog.conf
+    mode: "0644"
+  notify: Re-exec systemd
+
+- name: Keep logs across reboots
+  ansible.builtin.copy:
+    src: journald-persistent.conf
+    dest: /etc/systemd/journald.conf.d/persistent.conf
+    mode: "0644"
+  notify: Restart journald
+
+- name: Install netwatch, which bounces the wifi or reboots when the network stays down
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "{{ item.mode }}"
+  loop:
+    - { src: netwatch.sh, dest: /usr/local/sbin/netwatch.sh, mode: "0755" }
+    - { src: netwatch.service, dest: /etc/systemd/system/netwatch.service, mode: "0644" }
+    - { src: netwatch.timer, dest: /etc/systemd/system/netwatch.timer, mode: "0644" }
+  notify: Reload systemd
+
+- name: Enable netwatch
+  ansible.builtin.systemd_service:
+    name: netwatch.timer
+    enabled: true
+    state: started
+    daemon_reload: true
+
+# The FAT boot partition lets the sounds be swapped from any computer.
+- name: Copy the doorbell sounds
+  ansible.builtin.copy:
+    src: "{{ item.src }}"
+    dest: "{{ sonnette_dir }}/{{ item.dest }}"
+    mode: "0755"
+  loop:
+    - { src: keepalive.wav, dest: keepalive.wav }
+    - { src: ding.wav, dest: public/ding.wav }
+  notify: Restart sonnette
+
+- name: Install the doorbell script
+  ansible.builtin.template:
+    src: sonnette.py.j2
+    dest: "{{ sonnette_dir }}/sonnette.py"
+    mode: "0755"
+  diff: false  # holds the webhook secret
+  notify: Restart sonnette
+
+- name: Install the doorbell service
+  ansible.builtin.template:
+    src: sonnette.service.j2
+    dest: /etc/systemd/system/sonnette.service
+    mode: "0644"
+  notify: Restart sonnette
+
+- name: Enable the doorbell
+  ansible.builtin.systemd_service:
+    name: sonnette
+    enabled: true
+    state: started
+    daemon_reload: true

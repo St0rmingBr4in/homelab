@@ -35,6 +35,10 @@ all:
           # Controller major upgrades (database migrations) are done by hand.
           updates_hold:
             - unifi
+    # Raspberry Pi 3 doorbell for Blue, on the guest wifi.
+    sonnette:
+      hosts:
+        blue-sonnette.hard.st0rmingbr4in.com:
     inlet:
       hosts:
         inlet.st0rmingbr4in.com:

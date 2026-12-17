@@ -1,0 +1,15 @@
+[Unit]
+Description=Sonnette de Blue (bouton GPIO17 -> son + Home Assistant)
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+User=pi
+Environment=GPIOZERO_PIN_FACTORY=lgpio LG_WD=/tmp
+ExecStartPre=-/usr/bin/amixer -q -c Headphones sset PCM 100%
+ExecStart=/usr/bin/python3 {{ sonnette_dir }}/sonnette.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

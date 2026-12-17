@@ -1,0 +1,12 @@
+[Unit]
+Description=Start the comitup hotspot if no wifi is joined 1 min after NetworkManager starts
+After=NetworkManager.service
+Wants=NetworkManager.service
+
+[Service]
+Type=oneshot
+# Pi 3 wifi fails to join after running as a hotspot, so comitup only starts as a fallback
+ExecStart=/bin/sh -c 'sleep 60; ip -4 route | grep -q default || systemctl start --no-block comitup'
+
+[Install]
+WantedBy=multi-user.target
