@@ -77,21 +77,29 @@ def cast():
 
 
 def safe_cast():
+    t = time.monotonic()
     try:
         cast()
+        print(f"GLaDOS: son envoyé en {time.monotonic() - t:.1f} s", flush=True)
     except Exception as e:  # GLaDOS unplugged or asleep must not stop the doorbell
         print(f"GLaDOS injoignable: {e}", flush=True)
 
 
 def pressed():
     global last
+    # Under-voltage (throttled != 0x0) can stall the Pi: log it with each press.
+    throttled = subprocess.run(["vcgencmd", "get_throttled"], capture_output=True, text=True).stdout.strip()
     if time.monotonic() - last < COOLDOWN_S:
+        print(f"Appui ignoré (moins de {COOLDOWN_S} s après le précédent), {throttled}", flush=True)
         return
+    print(f"Appui détecté, {throttled}", flush=True)
     last = time.monotonic()
     threading.Thread(target=ring, daemon=True).start()
     threading.Thread(target=safe_cast, daemon=True).start()
+    t = time.monotonic()
     try:
         urllib.request.urlopen(urllib.request.Request(HA_WEBHOOK, method="POST"), timeout=5)
+        print(f"Home Assistant prévenu en {time.monotonic() - t:.1f} s", flush=True)
     except OSError as e:
         print(f"Home Assistant injoignable: {e}", flush=True)
 
