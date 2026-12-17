@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Blue's doorbell: a button on GPIO17 plays the sound on the jack and on GLaDOS, and tells Home Assistant."""
+import datetime
 import functools
 import http.server
 import socket
@@ -27,6 +28,7 @@ AUDIO = ["aplay", "-q", "-D", "plughw:CARD=Headphones"]
 COOLDOWN_S = 10  # a puppy pressing five times in a row is still one request
 
 last = 0.0
+press_edge = 0.0
 lock = threading.Lock()
 ringing = threading.Event()
 keepalive = None
@@ -86,13 +88,15 @@ def safe_cast():
 
 
 def pressed():
-    global last
+    global last, press_edge
+    press_edge = button._last_changed  # lgpio's edge time, not when this callback runs
     # Under-voltage (throttled != 0x0) can stall the Pi: log it with each press.
     throttled = subprocess.run(["vcgencmd", "get_throttled"], capture_output=True, text=True).stdout.strip()
     if time.monotonic() - last < COOLDOWN_S:
         print(f"Appui ignoré (moins de {COOLDOWN_S} s après le précédent), {throttled}", flush=True)
         return
-    print(f"Appui détecté, {throttled}", flush=True)
+    # An edge time well before this line's journal time means the event was held up on its way here.
+    print(f"Appui détecté, front du {datetime.datetime.fromtimestamp(press_edge):%H:%M:%S.%f}, {throttled}", flush=True)
     last = time.monotonic()
     threading.Thread(target=ring, daemon=True).start()
     threading.Thread(target=safe_cast, daemon=True).start()
@@ -106,6 +110,7 @@ def pressed():
 
 button = Button(17, bounce_time=0.05)  # GPIO17 (pin 11) to GND (pin 9), internal pull-up
 button.when_pressed = pressed
+button.when_released = lambda: print(f"Relâché après {button._last_changed - press_edge:.2f} s", flush=True)
 threading.Thread(target=keep_awake, daemon=True).start()
 handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=PUBLIC_DIR)
 threading.Thread(target=http.server.ThreadingHTTPServer(("", HTTP_PORT), handler).serve_forever, daemon=True).start()
