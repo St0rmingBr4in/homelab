@@ -1,0 +1,5 @@
+---
+ansible_user: pi
+_sonnette_secrets: "{{ lookup('community.hashi_vault.hashi_vault', 'secret/data/blue-sonnette') }}"
+sonnette_wifi_psk: "{{ _sonnette_secrets['wifi_psk'] }}"
+sonnette_ha_webhook_id: "{{ _sonnette_secrets['ha_webhook_id'] }}"

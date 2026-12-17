@@ -1,0 +1,6 @@
+[Unit]
+Description=Bring the network back or reboot when it is down
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/netwatch.sh

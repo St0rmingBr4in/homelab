@@ -1,0 +1,6 @@
+---
+- name: Configure blue-sonnette, Blue's doorbell
+  hosts: sonnette
+  become: true
+  roles:
+    - role: sonnette

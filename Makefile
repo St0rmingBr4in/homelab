@@ -18,7 +18,7 @@
         ansible-edgerouter ansible-edgerouter-check \
         ansible-rb260gsp-setup ansible-rb260gsp ansible-rb260gsp-check \
         ansible-crs310 ansible-crs310-check \
-        ansible-qdevice ansible-nas \
+        ansible-qdevice ansible-nas ansible-sonnette ansible-sonnette-check \
         ansible-inlet ansible-inlet-check \
         ansible-k3s ansible-k3s-check \
         memory-webhook-test \
@@ -264,6 +264,12 @@ ansible-crs310-check: ## Run crs310 playbook in check/diff mode (local dev)
 
 ansible-nas: ## Configure the NAS. Needs a Vault token.
 	cd ansible && ansible-playbook playbooks/nas.yaml $(ANSIBLE_FLAGS)
+
+ansible-sonnette: ## Configure blue-sonnette, Blue's doorbell Pi. Needs a Vault token.
+	cd ansible && ansible-playbook playbooks/sonnette.yaml $(ANSIBLE_FLAGS)
+
+ansible-sonnette-check: ## Dry-run the blue-sonnette playbook with diff
+	cd ansible && ansible-playbook playbooks/sonnette.yaml --check --diff $(ANSIBLE_FLAGS)
 
 ansible-qdevice: ## Set up the NAS quorum device for the Proxmox cluster. Needs a Vault token.
 	cd ansible && ansible-playbook playbooks/qdevice.yaml $(ANSIBLE_FLAGS)

@@ -1,0 +1,105 @@
+#!/usr/bin/env python3
+"""Blue's doorbell: a button on GPIO17 plays the sound on the jack and on GLaDOS, and tells Home Assistant."""
+import functools
+import http.server
+import socket
+import subprocess
+import threading
+import time
+import urllib.request
+import uuid
+from signal import pause
+
+import pychromecast
+from gpiozero import Button
+
+# Public URL so the phone still rings when the Pi is on another network (e.g. at the parents').
+HA_WEBHOOK = "https://home-assistant.st0rmingbr4in.com/api/webhook/{{ sonnette_ha_webhook_id }}"
+SOUND_DIR = "{{ sonnette_dir }}"
+# GLaDOS (Google Home Mini) by UUID: it keeps the same one on any Wi-Fi.
+GLADOS_UUID = uuid.UUID("6ab19873-afe3-aa2b-4546-fa39b7d5a5e7")
+HTTP_PORT = 8000  # GLaDOS fetches ding.wav from the Pi
+PUBLIC_DIR = f"{SOUND_DIR}/public"  # only ding.wav: this script holds the webhook secret
+SOUND = f"{PUBLIC_DIR}/ding.wav"
+# The speaker switches itself off after a silence: a quiet 40 Hz hum keeps it on.
+KEEPALIVE = f"{SOUND_DIR}/keepalive.wav"
+AUDIO = ["aplay", "-q", "-D", "plughw:CARD=Headphones"]
+COOLDOWN_S = 10  # a puppy pressing five times in a row is still one request
+
+last = 0.0
+lock = threading.Lock()
+ringing = threading.Event()
+keepalive = None
+
+
+def keep_awake():
+    global keepalive
+    while True:
+        with lock:
+            keepalive = None if ringing.is_set() else subprocess.Popen(AUDIO + [KEEPALIVE])
+            proc = keepalive
+        if proc is None or proc.wait() != 0:
+            time.sleep(0.5)  # ringing, or the device was busy
+
+
+def ring():
+    with lock:
+        ringing.set()
+        proc = keepalive
+    if proc:
+        proc.terminate()
+        proc.wait()  # aplay must release the sound card before the ding can open it
+    subprocess.run(AUDIO + [SOUND])
+    ringing.clear()
+
+
+def lan_ip(peer):
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        s.connect((peer, 9))
+        return s.getsockname()[0]
+
+
+def cast():
+    casts, browser = pychromecast.get_listed_chromecasts(uuids=[GLADOS_UUID], discovery_timeout=10)
+    try:
+        if not casts:
+            print("GLaDOS introuvable sur ce réseau", flush=True)
+            return
+        glados = casts[0]
+        glados.wait(timeout=10)
+        url = f"http://{lan_ip(glados.socket_client.host)}:{HTTP_PORT}/ding.wav"
+        glados.media_controller.play_media(url, "audio/wav")
+        glados.media_controller.block_until_active(timeout=10)
+    finally:
+        for c in casts:
+            c.disconnect(timeout=5)  # each press makes a new connection: close it
+        browser.stop_discovery()  # the connection needs discovery running until it is up
+
+
+def safe_cast():
+    try:
+        cast()
+    except Exception as e:  # GLaDOS unplugged or asleep must not stop the doorbell
+        print(f"GLaDOS injoignable: {e}", flush=True)
+
+
+def pressed():
+    global last
+    if time.monotonic() - last < COOLDOWN_S:
+        return
+    last = time.monotonic()
+    threading.Thread(target=ring, daemon=True).start()
+    threading.Thread(target=safe_cast, daemon=True).start()
+    try:
+        urllib.request.urlopen(urllib.request.Request(HA_WEBHOOK, method="POST"), timeout=5)
+    except OSError as e:
+        print(f"Home Assistant injoignable: {e}", flush=True)
+
+
+button = Button(17, bounce_time=0.05)  # GPIO17 (pin 11) to GND (pin 9), internal pull-up
+button.when_pressed = pressed
+threading.Thread(target=keep_awake, daemon=True).start()
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=PUBLIC_DIR)
+threading.Thread(target=http.server.ThreadingHTTPServer(("", HTTP_PORT), handler).serve_forever, daemon=True).start()
+print("Sonnette prête", flush=True)
+pause()

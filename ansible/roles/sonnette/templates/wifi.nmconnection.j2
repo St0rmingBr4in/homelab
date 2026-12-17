@@ -1,0 +1,23 @@
+[connection]
+id={{ sonnette_wifi_ssid }}
+uuid=c057f8e5-528f-40af-9d4c-25ee12bcd006
+type=wifi
+autoconnect-priority=10
+
+[wifi]
+mode=infrastructure
+ssid={{ sonnette_wifi_ssid }}
+
+[wifi-security]
+auth-alg=open
+key-mgmt=wpa-psk
+# The Pi 3 chip can't do WPA3 (SAE); without PMF only WPA2-PSK is offered
+pmf=1
+psk={{ sonnette_wifi_psk }}
+
+[ipv4]
+method=auto
+
+[ipv6]
+addr-gen-mode=default
+method=link-local
