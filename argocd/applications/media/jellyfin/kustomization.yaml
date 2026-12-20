@@ -3,3 +3,11 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 resources:
   - jellyfin-data-pvc.yaml
+  - playlists-vault.yaml
+  - cronjob-playlists.yaml
+configMapGenerator:
+  - name: jellyfin-playlists
+    namespace: prod-media
+    files:
+      - playlists/sync.py
+      - playlists/franchises.yaml

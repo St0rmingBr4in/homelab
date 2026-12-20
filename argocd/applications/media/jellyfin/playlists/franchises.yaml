@@ -1,0 +1,443 @@
+# Entrées d'`order` : season: N, special: N (S0), movie: <tmdb> [replaces: {season: S, episodes: [de, à]}].
+# `series:` (TMDB) par franchise ou par entrée ; `poster:` (film TMDB) remplace l'affiche de la série ; récaps exclus.
+
+owner: st0rmingbr4in  # utilisateur Jellyfin propriétaire des playlists
+
+watchlist:
+  name: À regarder
+  # Ajoute un titre ici ; même syntaxe que `order` (movie: / series:+season:).
+  items: []
+
+franchises:
+  - name: "Ordre de visionnage: Made in Abyss"
+    series: 72636
+    order:
+      - season: 1
+      - movie: 573730
+        title: "Made in Abyss: Dawn of the Deep Soul"
+      - season: 2
+      - movie: 1526917
+        title: "Made in Abyss: Le mystère de l'éveil (film 1/3, 2026)"
+    # Films récap « Journey's Dawn » et « Wandering Twilight » volontairement exclus.
+
+  - name: "Ordre de visionnage: Demon Slayer"
+    series: 85937
+    order:
+      - season: 1
+      - movie: 635302
+        title: "Le train de l'Infini"
+        replaces: {season: 2, episodes: [1, 7]}
+      - season: 2
+      - season: 3
+      - season: 4
+      - movie: 1311031
+        title: "La Forteresse Infinie, partie 1 (film)"
+    # Le film plutôt que l'arc TV « Train de l'Infini » (S2E1-7), qui le redécoupe.
+
+  - name: "Ordre de visionnage: Jujutsu Kaisen"
+    series: 95479
+    order:
+      - season: 1
+      - special: 2
+        title: "Jujutsu Kaisen 0 (film)"
+      - season: 2
+      - season: 3
+
+  - name: "Ordre de visionnage: L'Attaque des Titans"
+    series: 1429
+    order:
+      - season: 1
+      - special: 7
+        title: "OAD — Le carnet d'Ilse"
+      - special: 12
+        title: "OAD — Une visite inattendue"
+      - special: 13
+        title: "OAD — Difficultés"
+      - special: 15
+        title: "OAD — No Regrets (1/2)"
+      - special: 17
+        title: "OAD — No Regrets (2/2)"
+      - season: 2
+      - special: 20
+        title: "OAD — Lost Girls: Wall Sina, Goodbye (1/2)"
+      - special: 22
+        title: "OAD — Lost Girls: Wall Sina, Goodbye (2/2)"
+      - season: 3
+      - season: 4
+    # Ordre de sortie des OAD (préquelles/side-stories). Films récap exclus.
+
+  - name: "Ordre de sortie: Sword Art Online"
+    series: 45782
+    order:
+      - season: 1
+      - special: 10
+        title: "Extra Edition"
+      - season: 2
+      - special: 22
+        title: "Ordinal Scale (film)"
+      - season: 3
+      - season: 4
+      - special: 27
+        title: "Progressive — Aria of a Starless Night (film)"
+      - special: 28
+        title: "Progressive — Scherzo of Deep Night (film)"
+
+  - name: "Ordre de sortie: My Hero Academia"
+    series: 65930
+    order:
+      - season: 1
+      - season: 2
+      - season: 3
+      - special: 4
+        title: "Two Heroes (film)"
+      - season: 4
+      - special: 7
+        title: "Heroes Rising (film)"
+      - season: 5
+      - special: 11
+        title: "World Heroes' Mission (film)"
+      - season: 6
+      - season: 7
+      - special: 20
+        title: "You're Next (film)"
+      - season: 8
+    # Chaque film placé après la saison pendant laquelle il est sorti.
+
+  - name: "Ordre de sortie: Re:Zero"
+    series: 65942
+    order:
+      - season: 1
+      - special: 26
+        title: "Memory Snow (OVA)"
+      - special: 28
+        title: "The Frozen Bond (OVA, préquelle)"
+      - season: 2
+      - season: 3
+      - season: 4
+
+  - name: "Ordre de visionnage: KonoSuba"
+    series: 65844
+    order:
+      - season: 1
+      - special: 3
+        title: "OVA 1"
+      - season: 2
+      - special: 4
+        title: "OVA 2"
+      - special: 5
+        title: "Legend of Crimson (film)"
+      - season: 3
+
+  - name: "Ordre de visionnage: Kaguya-sama"
+    series: 83121
+    order:
+      - season: 1
+      - season: 2
+      - special: 2
+        title: "OVA — Ishigami veut parler"
+      - special: 1
+        title: "OVA — Kaguya Darkness"
+      - season: 3
+      - special: 9
+        title: "The First Kiss That Never Ends (film)"
+    # S0E10-11 (version TV du film) exclus pour ne pas doublonner.
+
+  - name: "Ordre de visionnage: Seven Deadly Sins"
+    series: 62104
+    order:
+      - season: 1
+      - special: 4
+        title: "Signs of Holy War (1/4)"
+      - special: 5
+        title: "Signs of Holy War (2/4)"
+      - special: 6
+        title: "Signs of Holy War (3/4)"
+      - special: 7
+        title: "Signs of Holy War (4/4)"
+      - season: 2
+      - special: 9
+        title: "Prisoners of the Sky (film)"
+      - season: 3
+      - season: 4
+      - special: 12
+        title: "Cursed by Light (film)"
+      - special: 27
+        title: "Grudge of Edinburgh, partie 1 (film)"
+      - special: 28
+        title: "Grudge of Edinburgh, partie 2 (film)"
+
+  - name: "Ordre de sortie: Tokyo Ghoul"
+    series: 61374
+    order:
+      - season: 1
+      - season: 2
+      - special: 1
+        title: "OVA — Jack (préquelle)"
+      - special: 2
+        title: "OVA — Pinto (préquelle)"
+      - season: 3
+    # S0E3/E5 = films live-action (autre continuité), exclus.
+
+  - name: "Ordre de visionnage: Dr. Stone"
+    series: 86031
+    order:
+      - season: 1
+      - season: 2
+      - special: 2
+        title: "Dr. Stone: Ryusui (special)"
+      - season: 3
+      - season: 4
+
+  - name: "Ordre de visionnage: Euphoria"
+    series: 85552
+    order:
+      - season: 1
+      - special: 1
+        title: "Trouble Don't Last Always"
+      - special: 2
+        title: "F*ck Anyone Who's Not a Sea Blob"
+      - season: 2
+      - season: 3
+
+  - name: "Ordre de visionnage: Steven Universe"
+    series: 61175
+    order:
+      - season: 1
+      - season: 2
+      - season: 3
+      - season: 4
+      - season: 5
+      - special: 14
+        title: "Steven Universe: The Movie"
+      - series: 94280
+        season: 1
+        title: "Steven Universe Future"
+
+  - name: "Ordre de visionnage: Stargate SG-1"
+    series: 4629
+    order:
+      - special: 1
+        title: "Stargate (film, 1994)"
+      - {season: 1}
+      - {season: 2}
+      - {season: 3}
+      - {season: 4}
+      - {season: 5}
+      - {season: 6}
+      - {season: 7}
+      - {season: 8}
+      - {season: 9}
+      - {season: 10}
+      - special: 7
+        title: "The Ark of Truth (film)"
+      - special: 8
+        title: "Continuum (film)"
+    # Stargate Atlantis (qui chevauche SG-1 S8-10) non inclus.
+
+  - name: "Ordre de visionnage: Monk"
+    series: 1695
+    order:
+      - {season: 1}
+      - {season: 2}
+      - {season: 3}
+      - {season: 4}
+      - {season: 5}
+      - {season: 6}
+      - {season: 7}
+      - {season: 8}
+      - special: 6
+        title: "Mr. Monk Shelters in Place (court)"
+      - special: 7
+        title: "Mr. Monk's Last Case (film)"
+
+  - name: "Ordre de sortie: No Game No Life"
+    series: 60808
+    order:
+      - season: 1
+      - movie: 445030
+        title: "No Game No Life: Zero"
+
+  - name: "Ordre de visionnage: Spy x Family"
+    series: 120089
+    order:
+      - season: 1
+      - season: 2
+      - movie: 1062807
+        title: "SPY x FAMILY CODE: White"
+      - season: 3
+
+  - name: "Ordre de visionnage: Blue Exorcist"
+    series: 38464
+    order:
+      - season: 1
+      - movie: 201223
+        title: "Blue Exorcist: The Movie"
+      - season: 2
+      - season: 3
+      - season: 4
+      - season: 5
+
+  - name: "Ordre de visionnage: Kaamelott"
+    series: 11466
+    order:
+      - {season: 1}
+      - {season: 2}
+      - {season: 3}
+      - {season: 4}
+      - {season: 5}
+      - {season: 6}
+      - movie: 577242
+        title: "Kaamelott : Premier Volet"
+
+  - name: "Ordre de sortie: Star Wars"
+    poster: 11
+    series: 82856  # The Mandalorian
+    order:
+      - {movie: 11, title: "Épisode IV — Un nouvel espoir"}
+      - {movie: 1891, title: "Épisode V — L'Empire contre-attaque"}
+      - {movie: 1892, title: "Épisode VI — Le Retour du Jedi"}
+      - {movie: 1893, title: "Épisode I — La Menace fantôme"}
+      - {movie: 1894, title: "Épisode II — L'Attaque des clones"}
+      - {movie: 1895, title: "Épisode III — La Revanche des Sith"}
+      - {movie: 140607, title: "Épisode VII — Le Réveil de la Force"}
+      - {movie: 330459, title: "Rogue One"}
+      - {movie: 181808, title: "Épisode VIII — Les Derniers Jedi"}
+      - {movie: 348350, title: "Solo"}
+      - {season: 1, title: "The Mandalorian S1"}
+      - {movie: 181812, title: "Épisode IX — L'Ascension de Skywalker"}
+      - {season: 2, title: "The Mandalorian S2"}
+      - {series: 115036, season: 1, title: "Le Livre de Boba Fett"}
+      - {season: 3, title: "The Mandalorian S3"}
+    # Mandalorian S1 (nov. 2019) sort juste avant l'Épisode IX (déc. 2019).
+    # Le Livre de Boba Fett contient des chapitres de Mandalorian entre S2 et S3.
+
+
+  - name: "Ordre chronologique: Star Wars"
+    poster: 11
+    series: 82856  # The Mandalorian
+    order:
+      - {movie: 1893, title: "Épisode I — La Menace fantôme"}
+      - {movie: 1894, title: "Épisode II — L'Attaque des clones"}
+      - {movie: 1895, title: "Épisode III — La Revanche des Sith"}
+      - {movie: 348350, title: "Solo"}
+      - {movie: 330459, title: "Rogue One"}
+      - {movie: 11, title: "Épisode IV — Un nouvel espoir"}
+      - {movie: 1891, title: "Épisode V — L'Empire contre-attaque"}
+      - {movie: 1892, title: "Épisode VI — Le Retour du Jedi"}
+      - {season: 1, title: "The Mandalorian S1"}
+      - {season: 2, title: "The Mandalorian S2"}
+      - {series: 115036, season: 1, title: "Le Livre de Boba Fett"}
+      - {season: 3, title: "The Mandalorian S3"}
+      - {movie: 140607, title: "Épisode VII — Le Réveil de la Force"}
+      - {movie: 181808, title: "Épisode VIII — Les Derniers Jedi"}
+      - {movie: 181812, title: "Épisode IX — L'Ascension de Skywalker"}
+
+  - name: "Ordre chronologique: Sword Art Online"
+    series: 45782
+    order:
+      - special: 27
+        title: "Progressive — Aria of a Starless Night (film)"
+      - special: 28
+        title: "Progressive — Scherzo of Deep Night (film)"
+      - season: 1
+      - special: 10
+        title: "Extra Edition"
+      - season: 2
+      - special: 22
+        title: "Ordinal Scale (film)"
+      - season: 3
+      - season: 4
+    # Progressive raconte les étages 1-2 d'Aincrad, que la S1 survole.
+
+  - name: "Ordre chronologique: My Hero Academia"
+    series: 65930
+    order:
+      - season: 1
+      - season: 2
+      - special: 4
+        title: "Two Heroes (film)"
+      - season: 3
+      - season: 4
+      - special: 7
+        title: "Heroes Rising (film)"
+      - season: 5
+      - special: 11
+        title: "World Heroes' Mission (film)"
+      - season: 6
+      - season: 7
+      - special: 20
+        title: "You're Next (film)"
+      - season: 8
+    # Two Heroes se passe pendant les vacances d'été, avant le camp de la S3.
+
+  - name: "Ordre chronologique: Re:Zero"
+    series: 65942
+    order:
+      - special: 28
+        title: "The Frozen Bond (OVA, préquelle)"
+      - season: 1
+      - special: 26
+        title: "Memory Snow (OVA)"
+      - season: 2
+      - season: 3
+      - season: 4
+
+  - name: "Ordre chronologique: Tokyo Ghoul"
+    series: 61374
+    order:
+      - special: 1
+        title: "OVA — Jack (préquelle)"
+      - special: 2
+        title: "OVA — Pinto (préquelle)"
+      - season: 1
+      - season: 2
+      - season: 3
+
+  - name: "Ordre chronologique: No Game No Life"
+    order:
+      - movie: 445030
+        title: "No Game No Life: Zero"
+      - series: 60808
+        season: 1
+        title: "No Game No Life"
+
+  # Terre du Milieu : deux ordres reconnus, donc deux playlists.
+  - name: "Ordre de sortie: Le Seigneur des anneaux"
+    poster: 120
+    order:
+      - movie: 120
+        title: "La Communauté de l'anneau"
+      - movie: 121
+        title: "Les Deux Tours"
+      - movie: 122
+        title: "Le Retour du roi"
+      - movie: 49051
+        title: "Le Hobbit : Un voyage inattendu"
+      - movie: 57158
+        title: "Le Hobbit : La Désolation de Smaug"
+      - movie: 122917
+        title: "Le Hobbit : La Bataille des cinq armées"
+      - {series: 84773, season: 1, title: "Les Anneaux de pouvoir S1"}
+      - {series: 84773, season: 2, title: "Les Anneaux de pouvoir S2"}
+      - movie: 839033
+        title: "La Guerre des Rohirrim (2024)"
+
+  - name: "Ordre chronologique: Le Seigneur des anneaux"
+    poster: 120
+    order:
+      - {series: 84773, season: 1, title: "Les Anneaux de pouvoir S1"}
+      - {series: 84773, season: 2, title: "Les Anneaux de pouvoir S2"}
+      - movie: 839033
+        title: "La Guerre des Rohirrim (2024)"
+      - movie: 49051
+        title: "Le Hobbit : Un voyage inattendu"
+      - movie: 57158
+        title: "Le Hobbit : La Désolation de Smaug"
+      - movie: 122917
+        title: "Le Hobbit : La Bataille des cinq armées"
+      - movie: 120
+        title: "La Communauté de l'anneau"
+      - movie: 121
+        title: "Les Deux Tours"
+      - movie: 122
+        title: "Le Retour du roi"
