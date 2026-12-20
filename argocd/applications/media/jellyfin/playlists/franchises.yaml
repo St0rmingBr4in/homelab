@@ -213,6 +213,30 @@ franchises:
         season: 1
         title: "Steven Universe Future"
 
+  # Les 4 films sortent entre la S5 (2003) et la S6 (2010) ; Hypnotoad et The Lost Adventure sont des bonus.
+  - name: "Ordre de visionnage: Futurama"
+    series: 615
+    order:
+      - season: 1
+      - season: 2
+      - season: 3
+      - season: 4
+      - season: 5
+      - special: 2
+        title: "Bender's Big Score (film)"
+      - special: 3
+        title: "The Beast with a Billion Backs (film)"
+      - special: 5
+        title: "Bender's Game (film)"
+      - special: 6
+        title: "Into the Wild Green Yonder (film)"
+      - season: 6
+      - season: 7
+      - season: 8
+      - season: 9
+      - season: 10
+      - season: 11
+
   - name: "Ordre de visionnage: Stargate SG-1"
     series: 4629
     order:

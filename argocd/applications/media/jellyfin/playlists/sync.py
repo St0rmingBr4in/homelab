@@ -23,6 +23,8 @@ CONFIG_PATH = "homelab/argocd/applications/media/jellyfin/playlists/franchises.y
 # Runtime is rarely probed on specials, so films are spotted by name too.
 FILM_HINT = re.compile(r"劇場版|映画|movie|film|\bova\b|\boad\b", re.I)
 SPECIAL_MOVIE_TICKS = 60 * 60 * 10**7
+# A regular episode this long is likely a film filed under a season number.
+FILM_IN_SEASON_TICKS = 75 * 60 * 10**7
 
 
 class Api:
@@ -151,6 +153,9 @@ def candidates(lib, cfg):
         long_or_named = (e.get("RunTimeTicks") or 0) >= SPECIAL_MOVIE_TICKS or FILM_HINT.search(e.get("Name") or "")
         if season == 0 and long_or_named and (s, ep) not in used_specials:
             out.append(f"{lib.series_name.get(s)} S0E{ep} « {e.get('Name')} »")
+        elif season and (e.get("RunTimeTicks") or 0) >= FILM_IN_SEASON_TICKS:
+            mins = e["RunTimeTicks"] // (60 * 10**7)
+            out.append(f"{lib.series_name.get(s)} S{season}E{ep} « {e.get('Name')} » dure {mins} min : film mal rangé ?")
     names = {norm(n): t for t, n in lib.series_name.items() if len(norm(n)) >= 5}
     for t, m in lib.movies.items():
         if t in used_movies:
