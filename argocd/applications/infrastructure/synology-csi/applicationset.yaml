@@ -39,6 +39,8 @@ spec:
                   tag: v1.3.1
               clientInfoSecret:
                 name: client-info
+              # The fstype parameter records ext4 on each new PV; without it kubelet ignores pod fsGroup
+              # (driver fsGroupPolicy ReadWriteOnceWithFSType) and volumes mount as root:root.
               storageClasses:
                 iscsi-delete:
                   parameters:
@@ -47,6 +49,7 @@ spec:
                     type: BLUN
                     thin_provisioning: "true"
                     enableSpaceReclamation: "true"
+                    csi.storage.k8s.io/fstype: ext4
                 iscsi-retain:
                   isDefault: true
                   parameters:
@@ -55,6 +58,7 @@ spec:
                     type: BLUN
                     thin_provisioning: "true"
                     enableSpaceReclamation: "true"
+                    csi.storage.k8s.io/fstype: ext4
                 nfs-delete:
                   disabled: true
                 nfs-retain:
