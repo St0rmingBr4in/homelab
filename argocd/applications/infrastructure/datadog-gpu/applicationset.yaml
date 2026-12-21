@@ -30,7 +30,7 @@ spec:
             valueFiles:
               - $values/argocd/applications/infrastructure/datadog/datadog-values.yaml
               - $values/argocd/applications/infrastructure/datadog/datadog-gpu-values.yaml
-        - repoURL: https://github.com/St0rmingBr4in/home-kube-flux-config
+        - repoURL: https://github.com/St0rmingBr4in/homelab
           targetRevision: HEAD
           ref: values
 
