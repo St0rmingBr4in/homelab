@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - secret-vault.yaml
   - postgres-data-pvc.yaml
+  - media-pvc.yaml
