@@ -17,6 +17,12 @@ configMapGenerator:
     namespace: prod-immich
     files:
       - immich.json
+  # Shared by the public proxy and its upload service.
+  - name: immich-public-proxy-env
+    namespace: prod-immich
+    literals:
+      - PUBLIC_BASE_URL=https://photos.st0rmingbr4in.com
+      - IMMICH_URL=http://immich-server:2283
 
 labels:
   - pairs:

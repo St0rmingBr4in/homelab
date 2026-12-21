@@ -19,11 +19,9 @@ spec:
       containers:
         - name: immich-public-proxy
           image: ghcr.io/alangrainger/immich-public-proxy:4.1.2@sha256:d6480d1e6beb3da661cb895e1b368340df48904ecbfe53ece2d5da343e78b857
-          env:
-            - name: PUBLIC_BASE_URL
-              value: https://photos.st0rmingbr4in.com
-            - name: IMMICH_URL
-              value: http://immich-server:2283
+          envFrom:
+            - configMapRef:
+                name: immich-public-proxy-env
           ports:
             - name: http
               containerPort: 3000
@@ -76,3 +74,70 @@ spec:
       services:
         - name: immich-public-proxy
           port: 3000
+    # IPP's upload button points at /upload on its own host by default.
+    - kind: Rule
+      match: Host(`photos.st0rmingbr4in.com`) && PathPrefix(`/upload`)
+      priority: 100
+      services:
+        - name: immich-public-proxy-upload
+          port: 3000
+---
+# Visitor uploads into shares that have "Allow public user to upload" on; uses the share's own key.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-public-proxy-upload
+  namespace: prod-immich
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immich-public-proxy-upload
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: immich-public-proxy-upload
+    spec:
+      enableServiceLinks: false
+      containers:
+        - name: immich-public-proxy-upload
+          image: ghcr.io/alangrainger/immich-public-proxy-upload:4.1.2@sha256:0ef7e90c1fe2c94a40c690cdf8a1c9e0649eeff8cca4c1cd3d277bb18ccf765a
+          envFrom:
+            - configMapRef:
+                name: immich-public-proxy-env
+          ports:
+            - name: http
+              containerPort: 3000
+          securityContext:
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /healthcheck
+              port: http
+            periodSeconds: 30
+          resources:
+            requests:
+              cpu: 20m
+              memory: 96Mi
+            limits:
+              memory: 512Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-public-proxy-upload
+  namespace: prod-immich
+spec:
+  selector:
+    app.kubernetes.io/name: immich-public-proxy-upload
+  ports:
+    - port: 3000
+      targetPort: http
+      name: http
