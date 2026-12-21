@@ -214,7 +214,7 @@ franchises:
         title: "Steven Universe Future"
 
   # Les 4 films sortent entre la S5 (2003) et la S6 (2010) ; Hypnotoad et The Lost Adventure sont des bonus.
-  - name: "Ordre de visionnage: Futurama"
+  - name: "Ordre de diffusion: Futurama"
     series: 615
     order:
       - season: 1
@@ -465,3 +465,82 @@ franchises:
         title: "Les Deux Tours"
       - movie: 122
         title: "Le Retour du roi"
+
+  # Ordre DVD (production) de TVDB, écrit avec les numéros de diffusion des fichiers.
+  - name: "Ordre DVD: Futurama"
+    series: 615
+    order:
+      - {season: 1, episodes: [1, 9]}
+      - {season: 2, episodes: [1, 9]}
+      - {season: 2, episodes: [11, 11]}
+      - {season: 2, episodes: [10, 10]}
+      - {season: 2, episodes: [12, 13]}
+      - {season: 2, episodes: [15, 15]}
+      - {season: 2, episodes: [14, 14]}
+      - {season: 2, episodes: [16, 17]}
+      - {season: 2, episodes: [19, 19]}
+      - {season: 2, episodes: [18, 18]}
+      - {season: 2, episodes: [20, 20]}
+      - {season: 3, episodes: [2, 2]}
+      - {season: 3, episodes: [1, 1]}
+      - {season: 3, episodes: [3, 3]}
+      - {season: 3, episodes: [5, 5]}
+      - {season: 3, episodes: [4, 4]}
+      - {season: 4, episodes: [2, 2]}
+      - {season: 3, episodes: [10, 10]}
+      - {season: 3, episodes: [9, 9]}
+      - {season: 3, episodes: [6, 8]}
+      - {season: 3, episodes: [11, 11]}
+      - {season: 4, episodes: [6, 6]}
+      - {season: 3, episodes: [12, 12]}
+      - {season: 5, episodes: [3, 3]}
+      - {season: 3, episodes: [13, 15]}
+      - {season: 4, episodes: [10, 10]}
+      - {season: 4, episodes: [7, 7]}
+      - {season: 4, episodes: [3, 3]}
+      - {season: 4, episodes: [1, 1]}
+      - {season: 4, episodes: [8, 9]}
+      - {season: 4, episodes: [11, 11]}
+      - {season: 5, episodes: [5, 5]}
+      - {season: 4, episodes: [5, 5]}
+      - {season: 4, episodes: [4, 4]}
+      - {season: 5, episodes: [6, 6]}
+      - {season: 5, episodes: [4, 4]}
+      - {season: 5, episodes: [15, 15]}
+      - {season: 5, episodes: [2, 2]}
+      - {season: 5, episodes: [1, 1]}
+      - {season: 5, episodes: [7, 8]}
+      - {season: 4, episodes: [12, 12]}
+      - {season: 5, episodes: [9, 9]}
+      - {season: 5, episodes: [13, 14]}
+      - {season: 5, episodes: [10, 12]}
+      - {season: 5, episodes: [16, 16]}
+      - {special: 2, title: "Bender's Big Score (film)"}
+      - {special: 3, title: "The Beast with a Billion Backs (film)"}
+      - {special: 5, title: "Bender's Game (film)"}
+      - {special: 6, title: "Into the Wild Green Yonder (film)"}
+      - {season: 6, episodes: [1, 13]}
+      - {season: 6, episodes: [18, 18]}
+      - {season: 6, episodes: [21, 21]}
+      - {season: 6, episodes: [17, 17]}
+      - {season: 6, episodes: [15, 15]}
+      - {season: 6, episodes: [23, 23]}
+      - {season: 6, episodes: [16, 16]}
+      - {season: 6, episodes: [14, 14]}
+      - {season: 6, episodes: [19, 19]}
+      - {season: 6, episodes: [22, 22]}
+      - {season: 6, episodes: [20, 20]}
+      - {season: 6, episodes: [24, 26]}
+      - {season: 7, episodes: [1, 10]}
+      - {season: 7, episodes: [12, 12]}
+      - {season: 7, episodes: [11, 11]}
+      - {season: 7, episodes: [13, 13]}
+      - {season: 7, episodes: [17, 17]}
+      - {season: 7, episodes: [14, 14]}
+      - {season: 7, episodes: [16, 16]}
+      - {season: 7, episodes: [15, 15]}
+      - {season: 7, episodes: [18, 26]}
+      - {season: 8, episodes: [1, 10]}
+      - {season: 9, episodes: [1, 10]}
+      - {season: 10, episodes: [1, 10]}
+      - {season: 11, episodes: [1, 10]}

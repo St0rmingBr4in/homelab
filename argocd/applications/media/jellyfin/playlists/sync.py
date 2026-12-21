@@ -106,10 +106,12 @@ class Library:
             label = f"{name} (S0E{entry['special']})"
             return ([i] if i else []), int(real), None if real else label
         season = entry["season"]
-        keys = sorted({k for k in [*self.eps, *self.virt] if k[:2] == (series, season)} - skip)
+        first, last = entry.get("episodes", [0, 10**6])
+        keys = sorted({k for k in [*self.eps, *self.virt] if k[:2] == (series, season) and first <= k[2] <= last} - skip)
         got = [self.episode(k) for k in keys]
         real = sum(r for _, r in got)
-        label = name if "title" in entry else f"{name} S{season}"
+        label = name if "title" in entry else f"{name} S{season}" + (
+            "" if "episodes" not in entry else f"E{first}" if first == last else f"E{first}-{last}")
         if not got:
             return [], 0, label
         if not real:
@@ -321,6 +323,7 @@ def _self_test():
     expected = (["m", "e1", "e2", "v"], ["Made In Abyss S1", "Made In Abyss S2 : 1 manquant(s) sur 3", "Absent"], True, 3)
     assert lib.plan(order, 1) == expected, lib.plan(order, 1)
     assert lib.plan([{"season": 2}], 1)[2] is False
+    assert lib.plan([{"season": 2, "episodes": [2, 3]}, {"season": 2, "episodes": [1, 1]}], 1)[0] == ["e2", "v", "e1"]
     # A present film drops the episodes it replaces; a missing one is not reported.
     covered = {"season": 2, "episodes": [2, 3]}
     assert lib.plan([{"movie": 9, "replaces": covered}, {"season": 2}], 1)[:2] == (["m", "e1"], [])
