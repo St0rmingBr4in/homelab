@@ -44,8 +44,16 @@ server:
       - authentik.st0rmingbr4in.com
   # Uploaded logos and backgrounds.
   # shortcut: only the server mounts it (RWO iSCSI), so worker tasks can't read uploads; move to S3 or NFS if one needs to.
-  securityContext:
-    fsGroup: 1000
+  # Synology iSCSI volumes ignore fsGroup and mount as root:root; hand the volume to uid 1000.
+  initContainers:
+    - name: chown-media
+      image: busybox:1.38@sha256:2d0d9169fc0a3269ef05f24de738404f8dea709fa115a63d6c24190d6a452082
+      command: ["chown", "1000:1000", "/data/media"]
+      securityContext:
+        runAsUser: 0
+      volumeMounts:
+        - name: media
+          mountPath: /data/media
   volumes:
     - name: media
       persistentVolumeClaim:
