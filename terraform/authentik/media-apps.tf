@@ -33,6 +33,8 @@ resource "authentik_provider_oauth2" "media" {
   invalidation_flow  = data.authentik_flow.default_invalidation.id
 
   client_id = each.key
+  # Newly created providers get no grant types unless they are listed.
+  grant_types = ["authorization_code", "refresh_token"]
   # These apps verify ID tokens with RS256; Authentik signs with HS256 without a key.
   signing_key = data.authentik_certificate_key_pair.default.id
 
