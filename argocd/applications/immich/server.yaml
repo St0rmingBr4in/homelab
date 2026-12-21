@@ -49,7 +49,7 @@ spec:
                   key: DB_PASSWORD
             - name: REDIS_HOSTNAME
               value: immich-valkey
-            # Locks every admin setting in the web UI; change them in immich.json.
+            # Locks every admin setting in the web UI; change them in secret-vault.yaml.
             - name: IMMICH_CONFIG_FILE
               value: /config/immich.json
           ports:
@@ -97,8 +97,8 @@ spec:
               memory: 3Gi
       volumes:
         - name: config
-          configMap:
-            name: immich-config
+          secret:
+            secretName: immich-config
         - name: library
           persistentVolumeClaim:
             claimName: immich-library

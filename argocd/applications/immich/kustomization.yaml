@@ -13,10 +13,6 @@ resources:
   - public-proxy.yaml
 
 configMapGenerator:
-  - name: immich-config
-    namespace: prod-immich
-    files:
-      - immich.json
   # Shared by the public proxy and its upload service.
   - name: immich-public-proxy-env
     namespace: prod-immich
