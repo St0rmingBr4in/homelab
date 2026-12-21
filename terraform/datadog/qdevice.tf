@@ -3,7 +3,7 @@
 resource "datadog_monitor" "qnetd_unreachable" {
   name  = "Proxmox quorum device (qnetd on the NAS) unreachable"
   type  = "service check"
-  query = "\"tcp.can_connect\".over(\"instance:qnetd\").last(3).count_by_status()"
+  query = "\"tcp.can_connect\".over(\"instance:qnetd\").by(\"instance\").last(3).count_by_status()"
 
   message = <<-EOT
     qnetd on the NAS (192.168.42.42:5403) is not answering: the Proxmox cluster is down to two
