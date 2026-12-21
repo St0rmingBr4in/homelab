@@ -18,3 +18,7 @@ data "authentik_property_mapping_provider_scope" "email" {
 data "authentik_property_mapping_provider_scope" "profile" {
   scope_name = "profile"
 }
+
+data "authentik_flow" "default_source_authentication" {
+  slug = "default-source-authentication"
+}
