@@ -11,6 +11,7 @@ import os
 import pathlib
 import re
 import sys
+import time
 import unicodedata
 from itertools import batched
 
@@ -166,8 +167,8 @@ def candidates(lib, cfg):
     return sorted(out)
 
 
-def overview(poster):
-    return f"{MARKER} Ordre défini dans {CONFIG_PATH}." + (f" [affiche {poster}]" if poster else "")
+def overview(poster, tag=None):
+    return f"{MARKER} Ordre défini dans {CONFIG_PATH}." + (f" [affiche {poster} {tag}]" if poster else "")
 
 
 def poster_of(lib, franchise):
@@ -182,17 +183,30 @@ def poster_of(lib, franchise):
         filter(None, (film(e["movie"]) for e in franchise["order"] if "movie" in e)), None)
 
 
-def set_poster(api, uid, pid, src, apply, force):
-    """Replace Jellyfin's auto 2x2 collage with one poster; the source is noted in the Overview."""
+def primary_tag(api, uid, pid):
+    return api.get(f"/Items/{pid}", userId=uid).get("ImageTags", {}).get("Primary")
+
+
+def set_poster(api, uid, pid, src, apply, created):
+    """Replace Jellyfin's auto 2x2 collage with one poster. The Overview records the poster's
+    image tag, so a collage drawn over it later (tag changed) is caught on the next run."""
     item = api.get(f"/Items/{pid}", userId=uid)
-    if not force and item.get("Overview") == overview(src):
+    if item.get("Overview") == overview(src, item.get("ImageTags", {}).get("Primary")):
         return False
     if apply:
+        if created:
+            # A new playlist gets its collage drawn in the background shortly after creation:
+            # post only once that is done, or it lands on top of ours.
+            for _ in range(30):
+                if primary_tag(api, uid, pid):
+                    break
+                time.sleep(2)
+            time.sleep(5)
         img = api.s.get(f"{api.url}/Items/{src}/Images/Primary", timeout=120)
         img.raise_for_status()
         api.write("POST", f"/Items/{pid}/Images/Primary",
                   raw=(base64.b64encode(img.content), img.headers["Content-Type"]))
-        item["Overview"] = overview(src)
+        item["Overview"] = overview(src, primary_tag(api, uid, pid))
         api.write("POST", f"/Items/{pid}", item)
     return True
 
@@ -275,8 +289,7 @@ def main():
         else:
             msg = sync_playlist(api, owned, uid, name, ids, args.apply)
             print(msg)
-            # Jellyfin may redraw its collage when the items change, so re-post then.
-            if poster and name in owned and set_poster(api, uid, owned[name], poster, args.apply, msg[0] in "+~"):
+            if poster and name in owned and set_poster(api, uid, owned[name], poster, args.apply, msg[0] == "+"):
                 print("  ↳ affiche " + ("posée" if args.apply else "à poser"))
         if miss:
             missing[name] = miss
