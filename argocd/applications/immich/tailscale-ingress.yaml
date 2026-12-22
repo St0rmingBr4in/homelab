@@ -1,5 +1,5 @@
 ---
-# Main UI and the mobile apps: tailnet only, at https://immich.<tailnet>.ts.net.
+# Main UI and the mobile apps away from home, at https://immich.<tailnet>.ts.net; lan-ingress.yaml serves the home network.
 # It bypasses Traefik, so nothing of it is reachable through inlet.
 apiVersion: networking.k8s.io/v1
 kind: Ingress

@@ -49,6 +49,10 @@ ports:
       default: true
     exposedPort: 443
     protocol: TCP
+    transport:
+      respondingTimeouts:
+        # The 60s default cuts off large video uploads to Immich.
+        readTimeout: 600s
 
 log:
   level: INFO

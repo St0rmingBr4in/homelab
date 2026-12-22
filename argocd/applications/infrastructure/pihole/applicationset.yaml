@@ -52,9 +52,9 @@ spec:
                 upstreamServers: []
                 customDnsEntries:
                   # Send LAN clients to the traefik-lan VIP: avoids the inlet hairpin and is how they pass lan-only.
-                  - address=/jellyfin.st0rmingbr4in.com/pihole.st0rmingbr4in.com/192.168.62.200
+                  - address=/immich.st0rmingbr4in.com/jellyfin.st0rmingbr4in.com/pihole.st0rmingbr4in.com/192.168.62.200
                   # Never forward these: an upstream HTTPS-record answer caches the public CNAME, which then wins over address=.
-                  - local=/jellyfin.st0rmingbr4in.com/pihole.st0rmingbr4in.com/
+                  - local=/immich.st0rmingbr4in.com/jellyfin.st0rmingbr4in.com/pihole.st0rmingbr4in.com/
               admin:
                 enabled: true
                 existingSecret: pihole-admin
