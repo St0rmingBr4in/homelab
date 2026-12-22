@@ -118,6 +118,9 @@
 - name: NVIDIA driver and container runtime on server1
   hosts: k3s-clusterv2-server1.vms.st0rmingbr4in.com
   become: true
+  vars:
+    # 580 is the last branch that supports the GTX 980 Ti. Apply a bump from a laptop: it reboots server1, CI's only control node.
+    nvidia_driver_version: 580.196.11
   tasks:
     - name: Enable Debian's contrib and non-free sections for the driver
       ansible.builtin.copy:
@@ -141,31 +144,46 @@
         content: |
           deb [signed-by=/etc/apt/keyrings/nvidia-container-toolkit.asc] https://nvidia.github.io/libnvidia-container/stable/deb/$(ARCH) /
 
+    # Immich's CUDA image needs driver 545+; Debian 12 stops at 535.
+    - name: Add NVIDIA's driver signing key
+      ansible.builtin.get_url:
+        url: https://developer.download.nvidia.com/compute/cuda/repos/debian12/x86_64/3bf863cc.pub
+        dest: /etc/apt/keyrings/nvidia-cuda.asc
+        mode: "0644"
+
+    - name: Add NVIDIA's driver repository
+      ansible.builtin.copy:
+        dest: /etc/apt/sources.list.d/nvidia-cuda.list
+        mode: "0644"
+        content: |
+          deb [signed-by=/etc/apt/keyrings/nvidia-cuda.asc] https://developer.download.nvidia.com/compute/cuda/repos/debian12/x86_64/ /
+
+    # The weekly apt upgrade doesn't reboot, and a new driver without one breaks GPU pods.
+    - name: Keep apt upgrades from changing the driver
+      ansible.builtin.copy:
+        dest: /etc/apt/preferences.d/nvidia-driver
+        mode: "0644"
+        content: |
+          Package: src:nvidia-graphics-drivers:any src:nvidia-modprobe src:nvidia-persistenced
+          Pin: version {{ nvidia_driver_version }}*
+          Pin-Priority: 1000
+
     - name: Install the headless driver, NVENC/NVDEC libraries and the container toolkit
       ansible.builtin.apt:
         update_cache: true
+        install_recommends: false
         name:
           - linux-headers-amd64
-          - nvidia-kernel-dkms
-          - nvidia-smi
-          - libcuda1
-          - libnvidia-encode1
-          - libnvcuvid1
+          - nvidia-kernel-dkms={{ nvidia_driver_version }}*
+          - nvidia-driver-cuda={{ nvidia_driver_version }}*
           - nvidia-container-toolkit
       register: nvidia_packages
 
-    # The driver package blacklists nouveau, but the running kernel still holds the card.
-    - name: Swap nouveau for the NVIDIA driver
-      ansible.builtin.shell: |
-        set -eu
-        if lsmod | grep -q '^nouveau'; then rmmod nouveau; fi
-        modprobe nvidia
-        nvidia-smi -L
-      changed_when: nvidia_packages is changed
-
-    # k3s adds the nvidia containerd runtime only when it finds the toolkit at startup.
-    - name: Restart k3s to pick up the nvidia runtime
-      ansible.builtin.systemd_service:
-        name: k3s
-        state: restarted
+    # Pods hold the old driver open, and k3s only finds the toolkit at startup.
+    - name: Reboot to load the driver
+      ansible.builtin.reboot:
       when: nvidia_packages is changed
+
+    - name: Check that the driver sees the GPU
+      ansible.builtin.command: nvidia-smi -L
+      changed_when: false
