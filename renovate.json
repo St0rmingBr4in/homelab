@@ -96,6 +96,17 @@
       "prBodyNotes": [
         "⚠️ Dump the database before merging and restore it into the new major: the data directory is not compatible."
       ]
+    },
+    {
+      "description": "The sm_52 build must keep the Python of Immich's cuda image, and CUDA 13 can't target sm_52",
+      "matchFileNames": [
+        "immich-ml-sm52/**"
+      ],
+      "matchPackageNames": [
+        "python",
+        "nvidia/cuda"
+      ],
+      "enabled": false
     }
   ],
   "argocd": {
