@@ -6,6 +6,7 @@
         terraform-init terraform-plan terraform-apply \
         terraform-authentik-init terraform-authentik-plan terraform-authentik-apply \
         terraform-tfe-init terraform-tfe-plan terraform-tfe-apply \
+        terraform-aws-backup-init terraform-aws-backup-plan terraform-aws-backup-apply \
         terraform-datadog-init terraform-datadog-plan terraform-datadog-apply \
         terraform-digitalocean-init terraform-digitalocean-plan terraform-digitalocean-apply \
         terraform-tailscale-init terraform-tailscale-plan terraform-tailscale-apply \
@@ -30,6 +31,7 @@ export VAULT_ADDR ?= https://vault.st0rmingbr4in.com
 TF_AUTHENTIK_DIR    := terraform/authentik
 TF_DIR              := $(TF_AUTHENTIK_DIR)
 TF_TFE_DIR          := terraform/tfe
+TF_AWS_BACKUP_DIR   := terraform/aws-backup
 TF_DATADOG_DIR      := terraform/datadog
 TF_DIGITALOCEAN_DIR := terraform/digitalocean
 TF_TAILSCALE_DIR    := terraform/tailscale
@@ -70,7 +72,7 @@ kustomize-validate: ## Validate all kustomization files with kubectl kustomize
 
 terraform-fmt: ## Check Terraform formatting across all modules (non-destructive)
 	@echo "==> Checking Terraform format"
-	@for dir in $(TF_DIR) $(TF_TFE_DIR) $(TF_DATADOG_DIR) $(TF_DIGITALOCEAN_DIR) $(TF_TAILSCALE_DIR) $(TF_VAULT_DIR) $(TF_WOODPECKER_DIR); do \
+	@for dir in $(TF_DIR) $(TF_TFE_DIR) $(TF_AWS_BACKUP_DIR) $(TF_DATADOG_DIR) $(TF_DIGITALOCEAN_DIR) $(TF_TAILSCALE_DIR) $(TF_VAULT_DIR) $(TF_WOODPECKER_DIR); do \
 		terraform -chdir=$$dir fmt -check -recursive || exit 1; \
 	done
 
@@ -145,6 +147,19 @@ terraform-tfe-plan: ## Plan TFE workspace Terraform
 
 terraform-tfe-apply: ## Apply TFE workspace Terraform
 	terraform -chdir=$(TF_TFE_DIR) apply -auto-approve
+
+# ── Terraform: AWS backup ─────────────────────────────────────────────────────
+
+terraform-aws-backup-init: ## Initialise AWS backup Terraform
+	terraform -chdir=$(TF_AWS_BACKUP_DIR) init
+
+terraform-aws-backup-plan: ## Plan AWS backup Terraform (run `aws login` first)
+	VAULT_TOKEN=$${VAULT_TOKEN:-$$(vault print token)} \
+	terraform -chdir=$(TF_AWS_BACKUP_DIR) plan
+
+terraform-aws-backup-apply: ## Apply AWS backup Terraform (run `aws login` first)
+	VAULT_TOKEN=$${VAULT_TOKEN:-$$(vault print token)} \
+	terraform -chdir=$(TF_AWS_BACKUP_DIR) apply -auto-approve
 
 # ── Terraform: Datadog ────────────────────────────────────────────────────────
 

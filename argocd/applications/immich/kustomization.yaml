@@ -12,6 +12,7 @@ resources:
   - tailscale-ingress.yaml
   - lan-ingress.yaml
   - public-proxy.yaml
+  - backup.yaml
 
 configMapGenerator:
   # Shared by the public proxy and its upload service.

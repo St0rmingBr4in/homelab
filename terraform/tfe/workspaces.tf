@@ -20,6 +20,7 @@ locals {
     tfe                  = "tfe"                  # this workspace (manages TFE resources)
     homelab              = "homelab"              # legacy shared workspace (kept for backward compat)
     homelab_authentik    = "homelab-authentik"    # Authentik SSO configuration
+    homelab_aws_backup   = "homelab-aws-backup"   # S3 bucket and IAM role for the off-site backup
     homelab_datadog      = "homelab-datadog"      # Datadog monitors and synthetics
     homelab_digitalocean = "homelab-digitalocean" # DigitalOcean droplet + DNS
     homelab_tailscale    = "homelab-tailscale"    # Tailscale ACL and OAuth keys

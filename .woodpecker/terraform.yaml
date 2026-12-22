@@ -1,7 +1,8 @@
 ---
 # Terraform CI pipeline. Triggered on master pushes that touch any terraform module.
 # Modules run in parallel; each is skipped unless its module or shared CI inputs changed (step-level when.path).
-# terraform/vault has no step: it manages Vault itself, so it's applied locally only.
+# terraform/vault and terraform/aws-backup have no step: CI must not hold their admin credentials,
+# so they're applied locally only.
 #
 # Vault auth: Kubernetes service account JWT, one SA + same-named role per step group (terraform/vault/ci-roles.tf).
 # In Woodpecker 3.x WOODPECKER_BACKEND_K8S_SERVICE_ACCOUNT was removed; the SA is set

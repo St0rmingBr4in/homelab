@@ -1,0 +1,166 @@
+---
+# Written by terraform/aws-backup.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: immich-backup
+  namespace: prod-immich
+spec:
+  mount: secret
+  path: backup/immich-aws
+  type: kv-v2
+  vaultAuthRef: prod-infra/default
+  destination:
+    create: true
+    name: immich-backup
+    overwrite: true
+  hmacSecretData: true
+  refreshAfter: 24h
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: immich-backup
+  namespace: prod-immich
+---
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultAuth
+metadata:
+  name: immich-backup
+  namespace: prod-immich
+spec:
+  method: kubernetes
+  mount: kubernetes
+  kubernetes:
+    role: aws-immich-backup
+    serviceAccount: immich-backup
+---
+# One-hour token that AWS trades for temporary credentials, so no AWS key exists.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultDynamicSecret
+metadata:
+  name: immich-backup-aws-token
+  namespace: prod-immich
+spec:
+  mount: identity
+  path: oidc/token/aws-immich-backup
+  vaultAuthRef: immich-backup
+  refreshAfter: 30m
+  destination:
+    create: true
+    name: immich-backup-aws-token
+    overwrite: true
+---
+# Encrypted off-site copy of what Immich can't regenerate. It only adds files, so a deletion in
+# Immich never reaches the backup.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: immich-backup
+  namespace: prod-immich
+  labels:
+    app.kubernetes.io/name: immich-backup
+spec:
+  # After Immich's own 02:00 database dump.
+  schedule: "30 3 * * *"
+  timeZone: Europe/Paris
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 3
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: immich-backup
+        spec:
+          restartPolicy: Never
+          enableServiceLinks: false
+          automountServiceAccountToken: false
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 568
+            runAsGroup: 568
+            seccompProfile:
+              type: RuntimeDefault
+          containers:
+            - name: rclone
+              image: docker.io/rclone/rclone:1.76.1@sha256:62dae32d3bf7a5d665b6bdb184ae8a154f94a4ef3481de0172d9f25768166134
+              command:
+                - /bin/sh
+                - -ec
+                # --size-only: comparing dates would cost one S3 request per file every night.
+                # --bwlimit: a big upload runs for days and would otherwise fill the home uplink (~600 KB/s).
+                - |
+                  RCLONE_CONFIG_CRYPT_PASSWORD=$(rclone obscure "$CRYPT_PASSPHRASE")
+                  export RCLONE_CONFIG_CRYPT_PASSWORD
+                  exec rclone copy /data crypt: \
+                    --filter '- @eaDir/**' \
+                    --filter '+ /{backups,library,profile,upload}/**' \
+                    --filter '- *' \
+                    --size-only --fast-list --bwlimit '07:00,250k 23:30,10M' --transfers 2 --checkers 4 \
+                    --stats 5m --stats-one-line --stats-log-level NOTICE
+              env:
+                - name: TZ
+                  value: Europe/Paris
+                - name: RCLONE_CONFIG_AWS_TYPE
+                  value: s3
+                - name: RCLONE_CONFIG_AWS_PROVIDER
+                  value: AWS
+                - name: RCLONE_CONFIG_AWS_ENV_AUTH
+                  value: "true"
+                - name: AWS_ROLE_ARN
+                  value: arn:aws:iam::255514201426:role/homelab-immich-backup
+                - name: AWS_WEB_IDENTITY_TOKEN_FILE
+                  value: /aws/token
+                - name: AWS_REGION
+                  value: eu-west-3
+                - name: RCLONE_CONFIG_AWS_REGION
+                  value: eu-west-3
+                - name: RCLONE_CONFIG_AWS_STORAGE_CLASS
+                  value: DEEP_ARCHIVE
+                # The role can't create buckets, and rclone would try to.
+                - name: RCLONE_CONFIG_AWS_NO_CHECK_BUCKET
+                  value: "true"
+                - name: RCLONE_CONFIG_CRYPT_TYPE
+                  value: crypt
+                - name: RCLONE_CONFIG_CRYPT_REMOTE
+                  value: aws:st0rmingbr4in-homelab-backup/immich
+                # Folder names stay readable: the bucket expires old dumps under immich/backups/.
+                - name: RCLONE_CONFIG_CRYPT_DIRECTORY_NAME_ENCRYPTION
+                  value: "false"
+              envFrom:
+                - secretRef:
+                    name: immich-backup
+              securityContext:
+                allowPrivilegeEscalation: false
+                readOnlyRootFilesystem: true
+                capabilities:
+                  drop:
+                    - ALL
+              volumeMounts:
+                - name: library
+                  mountPath: /data
+                  readOnly: true
+                # A directory mount, so the kubelet swaps in each new token during a long upload.
+                - name: aws-token
+                  mountPath: /aws
+                  readOnly: true
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 256Mi
+                limits:
+                  memory: 512Mi
+          volumes:
+            - name: library
+              persistentVolumeClaim:
+                claimName: immich-library
+                readOnly: true
+            - name: aws-token
+              secret:
+                secretName: immich-backup-aws-token
+                items:
+                  - key: token
+                    path: token

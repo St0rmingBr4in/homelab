@@ -23,3 +23,8 @@ resource "vault_kubernetes_auth_backend_role" "woodpecker_ci" {
   token_ttl                        = local.ci_token_ttl
   token_policies                   = [vault_policy.ci.name]
 }
+
+# Outside services check Vault's tokens at this public address; the default is the pod's IP.
+resource "vault_identity_oidc" "issuer" {
+  issuer = "https://vault.st0rmingbr4in.com"
+}
