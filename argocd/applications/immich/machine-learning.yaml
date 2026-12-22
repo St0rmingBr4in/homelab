@@ -26,6 +26,16 @@ spec:
           # Built by immich-ml-sm52/: the official -cuda image has no kernels for this card.
           # shortcut: Renovate can't bump this sha tag, set it by hand after each immich-ml-sm52/ rebuild.
           image: ghcr.io/st0rmingbr4in/immich-machine-learning-sm52:c347d9a2329a1f79b7f308f9740dc1482bfa5d09@sha256:886e11f667020d948606292c5940c5d379f372d74288f6ff7d89d52b0bb56f26
+          # Immich keeps every GPU buffer it has used, which fills this 6 GB card and starves Jellyfin.
+          # Its settings can't change that, so patch it to free them after each request.
+          command:
+            - sh
+            - -ec
+            - |
+              f=/usr/src/immich_ml/sessions/ort.py
+              sed -Ei 's/^( *)(outputs: .* = self\._session\.run\()/\1run_options = run_options or ort.RunOptions()\n\1run_options.add_run_config_entry("memory.enable_memory_arena_shrinkage", "gpu:0")\n\1\2/' "$f"
+              grep -q enable_memory_arena_shrinkage "$f"
+              exec tini -- python -m immich_ml
           env:
             - name: MACHINE_LEARNING_MODEL_REVISION
               value: v2
