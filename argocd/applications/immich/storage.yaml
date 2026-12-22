@@ -34,7 +34,7 @@ spec:
   volumeName: nfs-share-immich
   storageClassName: ""
 ---
-# Thumbnails and transcoded videos: regenerable, so they sit on revali's NVMe (server1's disk).
+# Thumbnails, transcoded videos and Immich's /cache: regenerable, so they sit on revali's NVMe (server1's disk).
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:

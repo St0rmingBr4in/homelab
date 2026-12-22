@@ -31,7 +31,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: immich-server
-          image: ghcr.io/immich-app/immich-server:v3.4.2@sha256:fc880c1bf665b4aab1e74c15e56ab871225989cd546536e6b77e771869af06bd
+          image: ghcr.io/immich-app/immich-server:v4.0.1@sha256:f77527b0defb6cb2a031913d654664096258383d80888cae77c15661b9593907
           env:
             # EXIF dates without an offset are read in this zone.
             - name: TZ
@@ -49,7 +49,7 @@ spec:
                   key: DB_PASSWORD
             - name: REDIS_HOSTNAME
               value: immich-valkey
-            # Locks every admin setting in the web UI; change them in secret-vault.yaml.
+            # Settings in this file are read-only in the web UI; change them in secret-vault.yaml.
             - name: IMMICH_CONFIG_FILE
               value: /config/immich.json
           ports:
@@ -71,6 +71,9 @@ spec:
             - name: cache
               mountPath: /data/encoded-video
               subPath: encoded-video
+            - name: cache
+              mountPath: /cache
+              subPath: cache
           startupProbe:
             httpGet:
               path: /api/server/ping
