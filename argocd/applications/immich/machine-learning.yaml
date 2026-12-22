@@ -23,7 +23,9 @@ spec:
       runtimeClassName: nvidia
       containers:
         - name: immich-machine-learning
-          image: ghcr.io/immich-app/immich-machine-learning:v4.0.1-cuda@sha256:2706febbca9f005b4eddb8c0e4dac827f627e510a6c68d8212acb24775cfd92f
+          # Built by immich-ml-sm52/: the official -cuda image has no kernels for this card.
+          # shortcut: Renovate can't bump this sha tag, set it by hand after each immich-ml-sm52/ rebuild.
+          image: ghcr.io/st0rmingbr4in/immich-machine-learning-sm52:c347d9a2329a1f79b7f308f9740dc1482bfa5d09@sha256:886e11f667020d948606292c5940c5d379f372d74288f6ff7d89d52b0bb56f26
           env:
             - name: MACHINE_LEARNING_MODEL_REVISION
               value: v2
