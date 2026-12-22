@@ -3,9 +3,7 @@
 name: immich-ml-sm52
 
 on: # yamllint disable-line rule:truthy
-  push:
-    # The branch build already pushed the image.
-    branches-ignore: [master]
+  pull_request:
     paths:
       - "immich-ml-sm52/**"
       - ".github/workflows/immich-ml-sm52.yaml"

@@ -9,7 +9,7 @@ merge_queue:
 queue_rules:
   - name: default
     # Named checks only: Mergify waits on check-success, but #check-pending never settled on its drafts.
-    # terraform and image-build run only for their paths: keep these in sync with their `when: path`.
+    # The `or` checks run only for their paths: keep the patterns in sync with each pipeline's path filter.
     queue_conditions:
       - label=automerge
       - &checks check-success=ci/woodpecker/pr/checks
@@ -21,12 +21,17 @@ queue_rules:
         or:
           - -files~=^(ci/images/|memory-webhook/|ansible/requirements\.yml$)
           - check-success=ci/woodpecker/pr/image-build
+      - &immich_ml_sm52
+        or:
+          - -files~=^(immich-ml-sm52/|\.github/workflows/immich-ml-sm52\.yaml$)
+          - check-success=build
       # Renovate keeps this pending until a minor is 30 days old; drafts never carry it.
       - -check-pending=renovate/stability-days
     merge_conditions:
       - *checks
       - *terraform
       - *image_build
+      - *immich_ml_sm52
     update_method: rebase
     merge_method: rebase
     # Re-run failed draft CI once before dequeuing: a dequeued PR never comes back on its own.
