@@ -1,0 +1,37 @@
+---
+# Runs on GitHub, not Woodpecker: the build needs more disk than node1 and more RAM than server1 can spare.
+name: immich-ml-sm52
+
+on: # yamllint disable-line rule:truthy
+  push:
+    # The branch build already pushed the image.
+    branches-ignore: [master]
+    paths:
+      - "immich-ml-sm52/**"
+      - ".github/workflows/immich-ml-sm52.yaml"
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    env:
+      IMAGE: ghcr.io/st0rmingbr4in/immich-machine-learning-sm52
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Free disk space for the CUDA toolkit and the build tree
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: Build
+        run: |
+          base=$(awk '/^FROM ghcr.io\/immich-app/ {print $2}' immich-ml-sm52/Dockerfile)
+          ort=$(docker run --rm --entrypoint python "$base" -c 'import importlib.metadata as m; print(m.version("onnxruntime-gpu"))')
+          docker build --build-arg ORT_VERSION="$ort" -t "$IMAGE:$GITHUB_SHA" immich-ml-sm52
+      - name: Push
+        run: |
+          echo "${{ github.token }}" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
