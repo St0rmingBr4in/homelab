@@ -91,7 +91,7 @@ spec:
                 - /bin/sh
                 - -ec
                 # --size-only: comparing dates would cost one S3 request per file every night.
-                # --bwlimit: a big upload runs for days and would otherwise fill the home uplink (~600 KB/s).
+                # --bwlimit: leave most of the home uplink (~47 MB/s) free.
                 - |
                   RCLONE_CONFIG_CRYPT_PASSWORD=$(rclone obscure "$CRYPT_PASSPHRASE")
                   export RCLONE_CONFIG_CRYPT_PASSWORD
@@ -99,7 +99,7 @@ spec:
                     --filter '- @eaDir/**' \
                     --filter '+ /{backups,library,profile,upload}/**' \
                     --filter '- *' \
-                    --size-only --fast-list --bwlimit '07:00,250k 23:30,10M' --transfers 2 --checkers 4 \
+                    --size-only --fast-list --bwlimit 10M --transfers 2 --checkers 4 \
                     --stats 5m --stats-one-line --stats-log-level NOTICE
               env:
                 - name: TZ
