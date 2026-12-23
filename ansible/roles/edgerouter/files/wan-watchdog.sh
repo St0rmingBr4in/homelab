@@ -20,7 +20,26 @@ wan_up() {
     return 1
 }
 
+# Orange wants DHCP and ARP at 802.1p priority 6 but throttles that class to 5 Mbit/s, so the
+# rest must be reset to 0. Raw-socket DHCP isn't seen as IP: rule 3 catches it, with ARP (and any IPv6).
+tag_dhcp() {
+    local add="/sbin/tc filter add dev $IFACE egress"
+    local prio6="action xt -j CLASSIFY --set-class 0:6"
+    /sbin/tc filter show dev "$IFACE" egress 2>/dev/null | grep -q 'pref 3 ' && return
+    /sbin/tc qdisc del dev "$IFACE" clsact 2>/dev/null
+    if /sbin/tc qdisc add dev "$IFACE" clsact &&
+        $add protocol ip prio 1 u32 match ip protocol 17 0xff match ip dport 67 0xffff $prio6 &&
+        $add protocol ip prio 2 u32 match u32 0 0 action xt -j CLASSIFY --set-class 0:0 &&
+        $add protocol all prio 3 u32 match u32 0 0 $prio6; then
+        log "DHCP tagging rules added on $IFACE"
+    else
+        log "cannot add DHCP tagging rules on $IFACE"
+    fi >/dev/null
+}
+
 save_state() { echo "$1 $2" > "$STATE" || log "cannot write $STATE"; }
+
+tag_dhcp
 
 failed_min=0
 backoff_min=$FIRST_RETRY_MIN
