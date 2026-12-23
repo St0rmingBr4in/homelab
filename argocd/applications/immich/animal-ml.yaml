@@ -1,0 +1,119 @@
+---
+# Adds dogs and cats to Immich's People tab. Passes every request on to immich-machine-learning,
+# which still finds the human faces. https://github.com/rtp4jc/immich-animals
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: immich-animal-ml
+  namespace: prod-immich
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: immich-animal-ml
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: immich-animal-ml
+    spec:
+      enableServiceLinks: false
+      automountServiceAccountToken: false
+      # Needs no GPU, so keep it off server1, which has less memory.
+      nodeSelector:
+        kubernetes.io/hostname: k3s-clusterv2-node1
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: animal-ml
+          image: ghcr.io/rtp4jc/animal-ml:0.3.1@sha256:ffb4deb55d7db67438c42b8b3d133ca8f0c2813c1d91a247088d53219f15c23e
+          env:
+            - name: UPSTREAM_ML_URL
+              value: http://immich-machine-learning:3003
+          ports:
+            - name: http
+              containerPort: 3003
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            # Uploads over 1 MB are spooled here.
+            - name: tmp
+              mountPath: /tmp
+          startupProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          # /ping also fails while immich-machine-learning is down; a restart wouldn't fix that.
+          livenessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /ping
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: 100m
+              memory: 1Gi
+            limits:
+              memory: 2Gi
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: immich-animal-ml
+  namespace: prod-immich
+spec:
+  selector:
+    app.kubernetes.io/name: immich-animal-ml
+  ports:
+    - port: 3003
+      targetPort: http
+      name: http
+---
+# Third-party beta that sees every photo: it can only reach DNS and immich-machine-learning.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: immich-animal-ml
+  namespace: prod-immich
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: immich-animal-ml
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: immich-machine-learning
+      ports:
+        - port: 3003
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP

@@ -32,14 +32,15 @@
       ]
     },
     {
-      "description": "Queue minor updates too, except k3s (its minors can remove Kubernetes APIs) and the Synology CSI driver: both are reviewed",
+      "description": "Queue minor updates too, except k3s (its minors can remove Kubernetes APIs), the Synology CSI driver, and animal-ml (its minors can change embeddings, so old pet faces must be removed first): all are reviewed",
       "matchUpdateTypes": [
         "minor"
       ],
       "matchPackageNames": [
         "!k3s-io/k3s",
         "!synology-csi",
-        "!synology/synology-csi"
+        "!synology/synology-csi",
+        "!ghcr.io/rtp4jc/animal-ml"
       ],
       "addLabels": [
         "automerge"

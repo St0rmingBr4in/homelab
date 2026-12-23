@@ -72,7 +72,7 @@ spec:
           persistentVolumeClaim:
             claimName: immich-ml-cache
 ---
-# Named like Immich's default machine-learning URL, so no setting is needed.
+# Don't add this to Immich's machineLearning.urls: a face refresh through it deletes the dog and cat faces.
 apiVersion: v1
 kind: Service
 metadata:

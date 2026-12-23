@@ -9,6 +9,7 @@ resources:
   - valkey.yaml
   - server.yaml
   - machine-learning.yaml
+  - animal-ml.yaml
   - tailscale-ingress.yaml
   - lan-ingress.yaml
   - public-proxy.yaml
