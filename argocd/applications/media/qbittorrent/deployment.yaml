@@ -68,14 +68,28 @@ spec:
             # qbittorrent only re-announces the port if it changed in between.
             - name: VPN_PORT_FORWARDING_DOWN_COMMAND
               value: >-
-                /bin/sh -c 'wget -O- -nv --retry-connrefused --post-data
+                /bin/sh -c 'wget -O- -nv --post-data
                 "json={\"listen_port\":0,\"current_network_interface\":\"lo\"}"
                 http://127.0.0.1:8080/api/v2/app/setPreferences'
             # The control API needs no password by default.
             - name: HTTP_CONTROL_SERVER_ADDRESS
               value: 127.0.0.1:8000
             - name: FIREWALL_INPUT_PORTS
-              value: "8080"
+              value: "8080,8888"
+            # VPN proxy for Prowlarr. Without a login, any pod could reach the
+            # qBittorrent API through it, which trusts localhost.
+            - name: HTTPPROXY
+              value: "on"
+            - name: HTTPPROXY_USER
+              valueFrom:
+                secretKeyRef:
+                  name: qbittorrent-protonvpn
+                  key: HTTPPROXY_USER
+            - name: HTTPPROXY_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: qbittorrent-protonvpn
+                  key: HTTPPROXY_PASSWORD
             # The blocklists can include trackers.
             - name: BLOCK_MALICIOUS
               value: "off"

@@ -1,5 +1,5 @@
 ---
-# ClusterIP: exposes the web UI to Traefik (see ingressroute.yaml)
+# ClusterIP: web UI for Traefik (see ingressroute.yaml), VPN proxy for Prowlarr
 apiVersion: v1
 kind: Service
 metadata:
@@ -17,6 +17,10 @@ spec:
     - name: http
       port: 8080
       targetPort: 8080
+      protocol: TCP
+    - name: http-proxy
+      port: 8888
+      targetPort: 8888
       protocol: TCP
 ---
 # LoadBalancer (Tailscale) — exposes the torrent port via the qbittorrent-torrent Tailscale proxy.
