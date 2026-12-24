@@ -5,3 +5,4 @@ kind: Kustomization
 resources:
   - datadog-secret-vault.yaml
   - datadog-cluster-agent-secret-vault.yaml
+  - synthetics-private-location.yaml

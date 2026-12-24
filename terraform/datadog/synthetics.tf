@@ -17,10 +17,13 @@ locals {
   # minimum interval on the Datadog free/pro tier for API tests.
   synthetic_tick_every = 300
 
-  # Probe locations for all synthetic tests. eu-west-1 is geographically
+  # Probe locations for the public sites. eu-west-1 is geographically
   # closest to the homelab; extend to a second location if false-positive
   # alerts from PoP outages become an issue.
   synthetic_locations = ["aws:eu-west-1"]
+
+  # Only served over Tailscale, so tested from the cluster.
+  tailnet_only = ["argocd", "bazarr", "cleanuparr", "homepage", "prowlarr", "qbittorrent", "radarr", "sonarr"]
 
   synthetics = {
     argocd = {
@@ -101,7 +104,7 @@ resource "datadog_synthetics_test" "apps" {
     follow_redirects = true
   }
 
-  locations = local.synthetic_locations
+  locations = contains(local.tailnet_only, each.key) ? [datadog_synthetics_private_location.homelab.id] : local.synthetic_locations
 
   tags = [
     "argocd_app:${each.key}",

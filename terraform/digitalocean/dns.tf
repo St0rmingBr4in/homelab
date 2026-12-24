@@ -25,6 +25,18 @@ resource "digitalocean_record" "wildcard" {
   ttl    = 300
 }
 
+# Admin UIs, only served over Tailscale. The address is the traefik-tailnet Service's:
+#   kubectl get svc traefik-tailnet -n kube-system
+resource "digitalocean_record" "tailnet" {
+  for_each = toset(["argocd", "bazarr", "cleanuparr", "home", "prowlarr", "qbittorrent", "radarr", "sonarr"])
+
+  domain = digitalocean_domain.st0rmingbr4in_com.id
+  type   = "A"
+  name   = each.key
+  value  = "100.71.159.81"
+  ttl    = 300
+}
+
 import {
   to = digitalocean_record.powerhouse_hard
   id = "st0rmingbr4in.com,1771296744"

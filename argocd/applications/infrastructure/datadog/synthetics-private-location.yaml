@@ -1,0 +1,69 @@
+---
+# Datadog Synthetics worker: tests the admin UIs from the cluster, since they're only served over Tailscale.
+# Its config comes from `private_location_config` in terraform/datadog/private_location.tf.
+apiVersion: secrets.hashicorp.com/v1beta1
+kind: VaultStaticSecret
+metadata:
+  name: datadog-private-location
+  namespace: prod-infra
+spec:
+  mount: secret
+  path: datadog-private-location
+  type: kv-v2
+  vaultAuthRef: prod-infra/default
+  destination:
+    create: true
+    name: datadog-private-location
+    overwrite: true
+  hmacSecretData: true
+  refreshAfter: 24h
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: datadog-private-location
+  namespace: prod-infra
+  labels:
+    app.kubernetes.io/name: datadog-private-location
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: datadog-private-location
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: datadog-private-location
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: worker
+          image: datadog/synthetics-private-location-worker:1.77.0@sha256:97f3cb807c9ed9c7e10236018d3a9a6f19de55110841a1ce3937e182ce8f7fa0
+          args:
+            - --enableStatusProbes
+          livenessProbe:
+            httpGet:
+              path: /liveness
+              port: 8080
+            initialDelaySeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readiness
+              port: 8080
+            initialDelaySeconds: 15
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          volumeMounts:
+            - name: config
+              mountPath: /etc/datadog
+              readOnly: true
+      volumes:
+        - name: config
+          secret:
+            secretName: datadog-private-location
+            items:
+              - key: config
+                path: synthetics-check-runner.json
