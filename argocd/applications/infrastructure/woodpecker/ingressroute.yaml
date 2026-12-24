@@ -1,9 +1,9 @@
 ---
-# Woodpecker CI — public endpoint (no Authentik forward-auth).
+# Woodpecker CI (no Authentik forward-auth).
 # Woodpecker has its own GitHub OAuth authentication (WOODPECKER_OPEN=false,
 # WOODPECKER_ADMIN=St0rmingBr4in), so an additional Authentik layer is redundant.
 # GitHub OAuth callback:  https://woodpecker.st0rmingbr4in.com/authorize
-# GitHub webhook URL:     https://woodpecker.st0rmingbr4in.com/api/hook
+# GitHub webhook URL:     https://woodpecker-hook.st0rmingbr4in.com/api/hook
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:
@@ -16,6 +16,24 @@ spec:
   routes:
     - kind: Rule
       match: "Host(`woodpecker.st0rmingbr4in.com`)"
+      services:
+        - name: woodpecker-server
+          port: 80
+  tls:
+    secretName: st0rmingbr4in.com-cert
+---
+# The only public path: Woodpecker checks the signed token in GitHub's webhook URL.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: woodpecker-hook
+  namespace: woodpecker
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: "Host(`woodpecker-hook.st0rmingbr4in.com`) && Path(`/api/hook`)"
       services:
         - name: woodpecker-server
           port: 80

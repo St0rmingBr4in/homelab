@@ -34,6 +34,8 @@ spec:
                 createAgentSecret: false
                 env:
                   WOODPECKER_HOST: "https://woodpecker.st0rmingbr4in.com"
+                  # GitHub can't reach the Tailscale-only UI, so its webhook has a public name.
+                  WOODPECKER_EXPERT_WEBHOOK_HOST: "https://woodpecker-hook.st0rmingbr4in.com"
                   WOODPECKER_GITHUB: "true"
                   WOODPECKER_ADMIN: "St0rmingBr4in"
                   # WOODPECKER_ORGS removed: it triggers a concurrent paginated GitHub API
