@@ -10,7 +10,6 @@ metadata:
     app.kubernetes.io/instance: bazarr
 spec:
   entryPoints:
-    - websecure
     - tailnet
   routes:
     # Authentik outpost path (higher priority, no auth middleware)

@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/instance: cleanuparr
 spec:
   entryPoints:
-    - websecure
     - tailnet
   routes:
     - kind: Rule

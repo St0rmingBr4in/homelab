@@ -16,7 +16,7 @@ resource "digitalocean_record" "inlet" {
   ttl    = 300
 }
 
-# Wildcard CNAME → inlet, so all *.st0rmingbr4in.com routes through inlet
+# Wildcard CNAME → inlet, for every name without its own record
 resource "digitalocean_record" "wildcard" {
   domain = digitalocean_domain.st0rmingbr4in_com.id
   type   = "CNAME"

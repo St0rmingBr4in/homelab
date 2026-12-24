@@ -40,16 +40,23 @@ spec:
           image: datadog/synthetics-private-location-worker:1.77.0@sha256:97f3cb807c9ed9c7e10236018d3a9a6f19de55110841a1ce3937e182ce8f7fa0
           args:
             - --enableStatusProbes
+          env:
+            # These names resolve to cluster addresses, which the worker blocks by default.
+            - name: DATADOG_ALLOWED_DOMAIN_NAMES
+              value: '["*.st0rmingbr4in.com"]'
           livenessProbe:
             httpGet:
               path: /liveness
               port: 8080
-            initialDelaySeconds: 15
+            initialDelaySeconds: 30
+            periodSeconds: 60
+            timeoutSeconds: 10
           readinessProbe:
             httpGet:
               path: /readiness
               port: 8080
             initialDelaySeconds: 15
+            timeoutSeconds: 2
           resources:
             requests:
               cpu: 50m

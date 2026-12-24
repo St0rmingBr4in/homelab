@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/instance: radarr
 spec:
   entryPoints:
-    - websecure
     - tailnet
   routes:
     # Authentik outpost path (higher priority, no auth middleware)

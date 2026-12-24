@@ -9,7 +9,6 @@ metadata:
     app.kubernetes.io/instance: argocd
 spec:
   entryPoints:
-    - websecure
     - tailnet
   routes:
     # Authentik outpost path (higher priority, no auth middleware)
