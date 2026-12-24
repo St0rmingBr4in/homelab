@@ -70,8 +70,10 @@ spec:
                   existingClaim: media-library
                   readOnly: false
                 cache:
-                  # disabled -> chart mounts an emptyDir at /cache (regenerable data).
-                  enabled: false
+                  # Regenerable, so it lives on server1's NVMe disk instead of the NAS.
+                  enabled: true
+                  storageClass: local-path
+                  size: 20Gi
               # startupProbe gates liveness/readiness until the server is serving, so
               # a slow first-boot DB migration (10.9->10.11 took ~3min) is never killed
               # by the liveness probe.
