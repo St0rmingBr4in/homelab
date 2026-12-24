@@ -1,5 +1,5 @@
 ---
-# ClusterIP — exposes the web UI to Traefik (see ingressroute.yaml)
+# ClusterIP: exposes the web UI to Traefik (see ingressroute.yaml)
 apiVersion: v1
 kind: Service
 metadata:

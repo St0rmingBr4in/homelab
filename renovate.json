@@ -72,14 +72,6 @@
       "groupName": "go toolchain"
     },
     {
-      "description": "Operator chart and the qbittorrent sidecar must stay on the same Tailscale release",
-      "matchPackageNames": [
-        "tailscale-operator",
-        "tailscale/tailscale"
-      ],
-      "groupName": "tailscale"
-    },
-    {
       "description": "Group alpine image updates across app-health-hook jobs",
       "matchPackageNames": [
         "alpine"

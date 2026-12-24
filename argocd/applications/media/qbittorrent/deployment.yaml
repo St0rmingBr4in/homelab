@@ -24,54 +24,81 @@ spec:
         # without modifying them during the live test.
         pod.name: main
     spec:
-      # The tailscale sidecar needs a token to read/write its state Secret
-      # (TS_KUBE_SECRET). qbittorrent ignores the mounted token.
-      serviceAccountName: qbittorrent-tailscale
-      automountServiceAccountToken: true
-      # containerboot reaches the k8s API via the name `kubernetes.default.svc`
-      # to read its state Secret. With TS_ACCEPT_DNS=true resolv.conf points at
-      # the tunnel resolver, which is unreachable before the tunnel is up — so
-      # that name won't resolve on a fresh (rescheduled) pod and the sidecar
-      # crash-loops. Pin the name to the API ClusterIP in /etc/hosts so reading
-      # the state Secret never depends on DNS (TLS still validates: the name is
-      # a SAN on the API server cert).
-      hostAliases:
-        - ip: "10.43.0.1"
-          hostnames:
-            - kubernetes.default.svc
-            - kubernetes.default
-            - kubernetes
+      automountServiceAccountToken: false
+      # gluetun replaces this with its own resolver. It forwards local names to any
+      # private or loopback server listed here, so 127.0.0.1 would loop.
+      dnsPolicy: None
+      dnsConfig:
+        nameservers: ["1.1.1.1"]
       initContainers:
-        - name: vpn-kill-switch
-          image: alpine:3.24@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf
+        # Native sidecar: qbittorrent only starts once the tunnel and kill switch are up.
+        - name: gluetun
+          image: qmcgaw/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027
+          restartPolicy: Always
           securityContext:
-            runAsUser: 0
             capabilities:
               add: [NET_ADMIN]
-          command:
-            - sh
-            - -c
-            - |
-              apk add --no-cache iptables
-              # Kill switch: block all direct internet traffic; only allow:
-              #  - loopback
-              #  - traffic routed through tailscale0 (exit-node tunnel)
-              #  - Tailscale CGNAT (100.64.0.0/10) for control-plane
-              #  - WireGuard direct (UDP 41641)
-              #  - DERP relays (TCP/UDP 443, UDP 3478)
-              #  - DNS
-              #  - ESTABLISHED/RELATED replies
-              iptables -A OUTPUT -o lo -j ACCEPT
-              iptables -A OUTPUT -o tailscale0 -j ACCEPT
-              iptables -A OUTPUT -d 100.64.0.0/10 -j ACCEPT
-              iptables -A OUTPUT -p udp --dport 41641 -j ACCEPT
-              iptables -A OUTPUT -p tcp --dport 443 -j ACCEPT
-              iptables -A OUTPUT -p udp --dport 443 -j ACCEPT
-              iptables -A OUTPUT -p udp --dport 3478 -j ACCEPT
-              iptables -A OUTPUT -p udp --dport 53 -j ACCEPT
-              iptables -A OUTPUT -p tcp --dport 53 -j ACCEPT
-              iptables -A OUTPUT -m conntrack --ctstate ESTABLISHED,RELATED -j ACCEPT
-              iptables -A OUTPUT -j DROP
+          lifecycle:
+            postStart:
+              exec:
+                # IP rules outlive a container crash and make gluetun fail with "file exists".
+                command: [sh, -c, "(ip rule del table 51820; ip -6 rule del table 51820) || true"]
+          env:
+            - name: VPN_SERVICE_PROVIDER
+              value: protonvpn
+            - name: VPN_TYPE
+              value: wireguard
+            - name: WIREGUARD_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: qbittorrent-protonvpn
+                  key: WIREGUARD_PRIVATE_KEY
+            - name: SERVER_COUNTRIES
+              value: Switzerland
+            - name: PORT_FORWARD_ONLY
+              value: "on"
+            - name: VPN_PORT_FORWARDING
+              value: "on"
+            # Proton assigns a random port, so qbittorrent must follow it.
+            - name: VPN_PORT_FORWARDING_UP_COMMAND
+              value: >-
+                /bin/sh -c 'wget -O- -nv --retry-connrefused --post-data
+                "json={\"listen_port\":{{PORT}},\"current_network_interface\":\"{{VPN_INTERFACE}}\",\"random_port\":false,\"upnp\":false}"
+                http://127.0.0.1:8080/api/v2/app/setPreferences'
+            # qbittorrent only re-announces the port if it changed in between.
+            - name: VPN_PORT_FORWARDING_DOWN_COMMAND
+              value: >-
+                /bin/sh -c 'wget -O- -nv --retry-connrefused --post-data
+                "json={\"listen_port\":0,\"current_network_interface\":\"lo\"}"
+                http://127.0.0.1:8080/api/v2/app/setPreferences'
+            # The control API needs no password by default.
+            - name: HTTP_CONTROL_SERVER_ADDRESS
+              value: 127.0.0.1:8000
+            - name: FIREWALL_INPUT_PORTS
+              value: "8080"
+            # The blocklists can include trackers.
+            - name: BLOCK_MALICIOUS
+              value: "off"
+          startupProbe:
+            exec:
+              command: [/gluetun-entrypoint, healthcheck]
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            exec:
+              command: [/gluetun-entrypoint, healthcheck]
+            periodSeconds: 30
+            timeoutSeconds: 5
+          volumeMounts:
+            - name: tun
+              mountPath: /dev/net/tun
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
         # Qt only treats a lockfile as stale if it was written by the same
         # hostname, so a new pod's qbittorrent exits forever on the old pod's lock.
         - name: clear-stale-lock
@@ -96,30 +123,11 @@ spec:
             - name: http
               containerPort: 8080
               protocol: TCP
-            - name: torrent
-              containerPort: 6881
-              protocol: TCP
-            - name: torrentudp
-              containerPort: 6881
-              protocol: UDP
           volumeMounts:
             - name: config
               mountPath: /config
             - name: downloads
               mountPath: /downloads
-          livenessProbe:
-            exec:
-              command:
-                - sh
-                - -c
-                # Tailscale exit-node routes via a policy table (currently 52, but
-                # table numbers are internal — use `table all` to avoid hardcoding).
-                # If exit-node drops, fails 3× → pod restarts → kill-switch re-runs.
-                - ip route show table all | grep -q '^default dev tailscale0'
-            initialDelaySeconds: 60
-            periodSeconds: 30
-            failureThreshold: 3
-            timeoutSeconds: 5
           readinessProbe:
             httpGet:
               path: /
@@ -133,110 +141,6 @@ spec:
             limits:
               memory: 1Gi
 
-        - name: tailscale
-          image: tailscale/tailscale:v1.104.7@sha256:72c1e19e0aedca96b8533bbb0b4368564410ff20b17e53b804eb6c1f04a31be4
-          lifecycle:
-            postStart:
-              exec:
-                command:
-                  - /bin/sh
-                  - -c
-                  - |
-                    # Phase 1: wait for Tailscale to connect and load the peer list.
-                    # `tailscale up --exit-node=<name>` validates the name against the
-                    # peer list before the daemon has connected, so we start without an
-                    # exit-node and set it after the peer list is available.
-                    until tailscale status 2>/dev/null | grep -q 'inlet'; do sleep 2; done
-                    # Phase 2: set exit-node by name now that the peer list is loaded.
-                    tailscale set --exit-node=inlet --exit-node-allow-lan-access=true
-                    # Phase 3: add ip rules so cluster CIDRs use the main table (eth0)
-                    # instead of Tailscale's exit-node policy table.
-                    # We use ip rule (not ip route in table 52) because Tailscale owns
-                    # and rebuilds that table — custom routes would be wiped.
-                    # Priority 100 is consulted before Tailscale's rules (range 5210-5270).
-                    ip rule add to 10.42.0.0/16 lookup main priority 100 2>/dev/null || true
-                    ip rule add to 10.43.0.0/16 lookup main priority 100 2>/dev/null || true
-          securityContext:
-            runAsUser: 0
-            capabilities:
-              add: [NET_ADMIN, NET_RAW]
-              drop: [ALL]
-            allowPrivilegeEscalation: false
-          # The qbittorrent container's own liveness probe only checks for a
-          # cached default route via tailscale0, which stays present even when
-          # sync with the control plane is dead (e.g. an expired auth key) —
-          # that let a real outage run silently for over a day. This probe
-          # catches that case directly: when the node can't reach the control
-          # plane, `tailscale status` prints the health warning "Unable to
-          # connect to the Tailscale coordination server". Match that exact
-          # string, not the generic "# Health check:" banner, so benign
-          # warnings (e.g. "--accept-routes is false") don't trigger restarts.
-          livenessProbe:
-            exec:
-              command:
-                - /bin/sh
-                - -c
-                - '! tailscale status 2>&1 | grep -qi "coordination server"'
-            initialDelaySeconds: 60
-            periodSeconds: 30
-            failureThreshold: 3
-            timeoutSeconds: 5
-          env:
-            # TS_USERSPACE=false: use kernel TUN (creates tailscale0 interface).
-            # Without this, containerboot forces --tun=userspace-networking and
-            # no tailscale0 appears, so the kill-switch and liveness probe fail.
-            - name: TS_USERSPACE
-              value: "false"
-            - name: TS_AUTH_KEY
-              valueFrom:
-                secretKeyRef:
-                  name: qbittorrent-tailscale-authkey
-                  key: TS_AUTHKEY
-            - name: TS_HOSTNAME
-              value: qbittorrent
-            # TS_AUTHKEY is an OAuth client secret (see tailscale-authkey-vault.yaml),
-            # not a classic reusable auth key — OAuth-registered devices must be
-            # tagged, so advertise the same tag the k8s operator's proxies use.
-            # (No --exit-node here — set dynamically by the postStart hook after
-            # the peer list is loaded; tailscale up rejects names before connecting.)
-            - name: TS_EXTRA_ARGS
-              value: "--advertise-tags=tag:k8s-operator"
-            # Accept Tailscale DNS so qbittorrent's DNS queries route through the
-            # tunnel via 100.100.100.100 (over tailscale0 → exit node). This keeps
-            # tracker/peer name resolution private — it must NOT leak to cluster or
-            # home DNS. Required: do not disable.
-            - name: TS_ACCEPT_DNS
-              value: "true"
-            # Persist node state in a k8s Secret so a container restart resumes the
-            # existing node identity instead of re-authenticating. Re-auth uses the
-            # OAuth client (api.tailscale.com), which fails once TS_ACCEPT_DNS has
-            # pointed resolv.conf at the tunnel resolver (unreachable while the
-            # tunnel is down) — that caused a crash-loop and a new qbittorrent-N
-            # device per restart. See tailscale-state-rbac.yaml for the RBAC.
-            - name: TS_KUBE_SECRET
-              value: "qbittorrent-tailscale-state"
-            # Only run `tailscale up` (the OAuth exchange) when not already
-            # authenticated. On restart the persisted state is reused and the
-            # control plane is reached via bootstrap DNS, so no api.tailscale.com
-            # call is needed and the tunnel-only resolv.conf can't break re-auth.
-            - name: TS_AUTH_ONCE
-              value: "true"
-          volumeMounts:
-            - name: tailscale-state
-              mountPath: /var/lib/tailscale
-            - name: tun
-              mountPath: /dev/net/tun
-            - name: tmp
-              mountPath: /tmp
-            - name: varrun
-              mountPath: /var/run
-          resources:
-            requests:
-              cpu: 50m
-              memory: 128Mi
-            limits:
-              memory: 256Mi
-
       volumes:
         - name: config
           persistentVolumeClaim:
@@ -244,15 +148,7 @@ spec:
         - name: downloads
           persistentVolumeClaim:
             claimName: media-downloads
-        - name: tailscale-state
-          emptyDir: {}
         - name: tun
           hostPath:
             path: /dev/net/tun
             type: CharDevice
-        - name: tmp
-          emptyDir:
-            medium: Memory
-        - name: varrun
-          emptyDir:
-            medium: Memory

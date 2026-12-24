@@ -2,14 +2,14 @@
 apiVersion: secrets.hashicorp.com/v1beta1
 kind: VaultStaticSecret
 metadata:
-  name: tailscale-authkey
+  name: qbittorrent-protonvpn
   namespace: prod-media
 spec:
   type: kv-v2
   mount: secret
-  path: qbittorrent-tailscale
+  path: protonvpn
   destination:
-    name: qbittorrent-tailscale-authkey
+    name: qbittorrent-protonvpn
     create: true
   refreshAfter: 24h
   vaultAuthRef: prod-infra/default
