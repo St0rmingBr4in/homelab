@@ -11,7 +11,7 @@ spec:
         elements:
           - name: datadog-gpu
             chart: datadog
-            chartVersion: 3.270.1
+            chartVersion: 3.277.0
             namespace: prod-infra
             repoURL: https://helm.datadoghq.com
 
