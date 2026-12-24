@@ -22,36 +22,3 @@
   ansible.builtin.systemd:
     daemon_reload: true
   listen: "Reload systemd"
-
-- name: Enable and start inlet-qos
-  ansible.builtin.systemd:
-    name: inlet-qos
-    enabled: true
-    state: started
-  listen: "Enable and start inlet-qos"
-
-- name: Apply QoS rules
-  ansible.builtin.command:
-    cmd: /usr/local/bin/inlet-qos.sh
-  listen: "Apply QoS rules"
-
-- name: Restart inlet-qos-watch
-  ansible.builtin.systemd:
-    name: inlet-qos-watch
-    state: restarted
-    daemon_reload: true
-  listen: "Restart inlet-qos-watch"
-
-- name: Reload systemd and restart inlet-qos-watch
-  ansible.builtin.systemd:
-    name: inlet-qos-watch
-    state: restarted
-    daemon_reload: true
-  listen: "Reload systemd and restart inlet-qos-watch"
-
-- name: Restart danted
-  ansible.builtin.systemd:
-    name: danted
-    state: restarted
-    daemon_reload: true
-  listen: "Restart danted"

@@ -1,18 +1,9 @@
 ---
-# inlet's own iptables rules (web/torrent DNAT, MASQUERADE, FORWARD) are applied
+# inlet's own iptables rules (web DNAT, MASQUERADE, FORWARD) are applied
 # by a boot-time systemd oneshot ordered After=tailscaled — deliberately NOT
 # persisted via netfilter-persistent. Persisting would snapshot tailscaled's
 # ts-* chains and restore them stale before tailscaled starts, wedging inlet's
 # outbound data path on reboot. See templates/inlet-firewall.sh.j2 for details.
-
-- name: Warn when qbittorrent torrent IP is not configured
-  ansible.builtin.debug:
-    msg: >
-      qbittorrent_torrent_tailscale_ip is empty — torrent port {{ torrent_port }} DNAT rules
-      will be skipped. Set the variable once the Tailscale LoadBalancer service gets its IP:
-        kubectl get svc -n prod-media qbittorrent-torrent \
-          -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
-  when: qbittorrent_torrent_tailscale_ip == ""
 
 - name: Deploy inlet-firewall.sh (idempotent rule application)
   ansible.builtin.template:

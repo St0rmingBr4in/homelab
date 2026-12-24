@@ -154,8 +154,7 @@ new OAuth key):
 2. Find the old `inlet` device (it will be offline)
 3. Click `…` → **Delete**
 
-Skipping this step causes the new device to register as `inlet-1`, which
-breaks the `--exit-node=inlet` reference in qbittorrent's Tailscale addon.
+Skipping this step causes the new device to register as `inlet-1`.
 
 ### 2. Run Ansible
 
@@ -170,13 +169,6 @@ make ansible-inlet
 The `tailscale up --hostname=inlet ...` task will now claim the `inlet` name
 cleanly. No authkey is needed if the node is already running (re-auth case:
 pass `-e tailscale_authkey=<oauth-secret>`).
-
-### 3. Verify qbittorrent exit node reference
-
-qbittorrent uses `--exit-node=inlet` (short unique node name). No config change
-required after re-provisioning as long as step 1 was followed (so `inlet` remains
-the unique name). Note: `--exit-node` does NOT accept MagicDNS FQDNs — only IPs
-or unique short node names.
 
 ### Why `-N` suffixes happen on other nodes (traefik-2, pihole-1, etc.)
 

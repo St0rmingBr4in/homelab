@@ -40,18 +40,8 @@ ensure nat PREROUTING -i "$PUB" -p tcp --dport "$HTTPS" -m comment --comment "in
 ensure filter FORWARD -d "$TRAEFIK" -p tcp --dport "$HTTP"  -m comment --comment "inlet: HTTP FORWARD to Traefik"  -j ACCEPT
 ensure filter FORWARD -d "$TRAEFIK" -p tcp --dport "$HTTPS" -m comment --comment "inlet: HTTPS FORWARD to Traefik" -j ACCEPT
 
-{% if qbittorrent_torrent_tailscale_ip != "" %}
-# ── Torrent port → qbittorrent ───────────────────────────────────────────────
-QBT="{{ qbittorrent_torrent_tailscale_ip }}"
-TP="{{ torrent_port }}"
-ensure nat PREROUTING -i "$PUB" -p tcp --dport "$TP" -m comment --comment "inlet: torrent TCP DNAT" -j DNAT --to-destination "$QBT:$TP"
-ensure nat PREROUTING -i "$PUB" -p udp --dport "$TP" -m comment --comment "inlet: torrent UDP DNAT" -j DNAT --to-destination "$QBT:$TP"
-ensure filter FORWARD -d "$QBT" -p tcp --dport "$TP" -m comment --comment "inlet: torrent TCP FORWARD" -j ACCEPT
-ensure filter FORWARD -d "$QBT" -p udp --dport "$TP" -m comment --comment "inlet: torrent UDP FORWARD" -j ACCEPT
-{% endif %}
-
 # ── MASQUERADE DNAT'd traffic exiting via Tailscale ──────────────────────────
-# Without this, Traefik/qbittorrent would reply to the original client IP directly
+# Without this, Traefik would reply to the original client IP directly
 # and break the connection. MASQUERADE makes replies come back through inlet.
 ensure nat POSTROUTING -o "$IFACE" -m comment --comment "inlet: MASQUERADE DNAT'd traffic via Tailscale" -j MASQUERADE
 

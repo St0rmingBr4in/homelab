@@ -1,17 +1,6 @@
 ---
-# inlet's iptables rules are (re)applied at boot by inlet-firewall.service and
-# inlet-qos.service (both ordered After=tailscaled) — NOT snapshotted by
-# netfilter-persistent. Persisting them would also capture tailscaled's
-# dynamically-managed ts-* chains and restore them stale before tailscaled
-# starts, wedging inlet's outbound data path until tailscaled is restarted.
-
-- name: Install ipset (used by the QoS peer-marking ipset)
-  ansible.builtin.apt:
-    name:
-      - ipset
-    state: present
-    update_cache: true
-    cache_valid_time: 86400
+# Persisted rules would include tailscaled's ts-* chains and restore them stale at boot,
+# which cuts inlet's outbound traffic. See templates/inlet-firewall.sh.j2.
 
 - name: Remove iptables/ipset persistence packages
   ansible.builtin.apt:

@@ -8,7 +8,7 @@ locals {
     woodpecker-tf-digitalocean = { read = ["ci/terraform-cloud", "ci/digitalocean"], write = [] }
     woodpecker-tf-tailscale    = { read = ["ci/terraform-cloud", "ci/tailscale"], write = [] }
     woodpecker-tf-woodpecker   = { read = ["ci/terraform-cloud", "ci/woodpecker-tf"], write = [] }
-    woodpecker-ansible         = { read = ["ci/ansible", "ci/datadog", "ci/tailscale", "inlet/socks"], write = [] }
+    woodpecker-ansible         = { read = ["ci/ansible", "ci/datadog", "ci/tailscale"], write = [] }
     woodpecker-image-build     = { read = ["ci/docker"], write = [] }
     woodpecker-notify          = { read = ["ci/datadog"], write = [] }
   }

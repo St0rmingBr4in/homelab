@@ -6,7 +6,6 @@
 # Vault secret layout (kv-v2):
 #   secret/ci/ansible   → vault_password, ssh_private_key (dedicated CI key, authorised for root on inlet + k3s nodes)
 #   secret/ci/datadog   → TF_VAR_datadog_api_key (inlet only)
-#   secret/inlet/socks  → password (inlet only — danted PAM auth)
 
 when:
   - event: push
@@ -74,10 +73,6 @@ steps:
           -H "X-Vault-Token: $VAULT_TOKEN" \
           "${VAULT_ADDR}/v1/secret/data/ci/datadog" \
           | jq -r '.data.data.TF_VAR_datadog_api_key')
-        export SOCKS_PASSWORD=$(curl -sSk --retry 5 --retry-all-errors --retry-delay 2 \
-          -H "X-Vault-Token: $VAULT_TOKEN" \
-          "${VAULT_ADDR}/v1/secret/data/inlet/socks" \
-          | jq -r '.data.data.password')
 
         # Woodpecker clones the workspace with mode 0777 — Ansible refuses
         # to load ansible.cfg from a world-writable dir, so the inventory
@@ -86,14 +81,9 @@ steps:
         chmod -R go-w .
         cd ansible
         export ANSIBLE_ROLES_PATH=$(pwd)/roles:/root/.ansible/roles
-        # NOTE: $$ escapes Woodpecker's own ${VAR} substitution so the shell
-        # sees the variables at runtime. Plain ${VAR} would be expanded at
-        # YAML-compile time (to empty) before the shell ever runs.
         # No tailscale_authkey: inlet is registered, so the role skips `tailscale up`. A key is
         # only for re-registering it, passed by hand (CLAUDE.md, "Re-provisioning the inlet VPS").
-        EXTRA_VARS=""
-        [ -n "$${SOCKS_PASSWORD:-}" ] && EXTRA_VARS="$$EXTRA_VARS -e socks_password=$${SOCKS_PASSWORD}"
-        ansible-playbook playbooks/inlet.yaml $${EXTRA_VARS}
+        ansible-playbook playbooks/inlet.yaml
     backend_options:
       kubernetes:
         resources:

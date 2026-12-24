@@ -2,10 +2,10 @@
 # Encrypt inlet's upstream DNS with DNS-over-TLS (Quad9) so the exit node no
 # longer leaks DNS query names in plaintext to DigitalOcean's resolvers.
 #
-# Verified path (2026-09-08): qbittorrent -> WireGuard tunnel -> inlet
+# Verified path (2026-09-08): exit-node client -> WireGuard tunnel -> inlet
 # tailscaled -> 127.0.0.53 (systemd-resolved) -> upstream. Upstream was
 # DigitalOcean's 67.207.67.x over plaintext :53, so DO could read every name
-# qbittorrent resolved. We point systemd-resolved at Quad9 over strict DoT and
+# those clients resolved. We point systemd-resolved at Quad9 over strict DoT and
 # clear the per-link DO resolvers so the global DoT servers are the only
 # upstream. Strict mode = no silent downgrade to cleartext.
 

@@ -37,8 +37,6 @@ spec:
         syncOptions:
           - CreateNamespace=true
           - ServerSideApply=true
-          # Keep the operator-set externalName below instead of re-applying the placeholder.
-          - RespectIgnoreDifferences=true
 
         retry:
           limit: 5
@@ -56,8 +54,3 @@ spec:
           kind: Deployment
           jsonPointers:
             - /spec/template/spec/hostUsers
-        # The Tailscale operator points this egress Service at its proxy, replacing the placeholder.
-        - kind: Service
-          name: inlet-socks-egress
-          jsonPointers:
-            - /spec/externalName
