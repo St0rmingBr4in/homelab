@@ -53,6 +53,15 @@ ports:
       respondingTimeouts:
         # The 60s default cuts off large video uploads to Immich.
         readTimeout: 600s
+  # Exposed by traefik-tailnet-service.yaml only.
+  tailnet:
+    port: 8444
+    expose:
+      default: false
+    protocol: TCP
+    http:
+      tls:
+        enabled: true
 
 log:
   level: INFO

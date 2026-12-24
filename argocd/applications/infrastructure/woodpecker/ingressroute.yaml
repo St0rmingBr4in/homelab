@@ -12,6 +12,7 @@ metadata:
 spec:
   entryPoints:
     - websecure
+    - tailnet
   routes:
     - kind: Rule
       match: "Host(`woodpecker.st0rmingbr4in.com`)"

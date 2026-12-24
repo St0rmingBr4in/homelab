@@ -10,6 +10,7 @@ metadata:
 spec:
   entryPoints:
     - websecure
+    - tailnet
   routes:
     - kind: Rule
       match: Host(`home.st0rmingbr4in.com`)

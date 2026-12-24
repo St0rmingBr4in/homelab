@@ -1,0 +1,14 @@
+---
+# Pods aren't on the tailnet, so they reach the admin UIs through the Service's ClusterIP.
+# k3s's CoreDNS imports *.override from this ConfigMap.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: coredns-custom
+  namespace: kube-system
+data:
+  tailnet.override: |
+    rewrite stop {
+      name regex ^(argocd|bazarr|cleanuparr|home|prowlarr|qbittorrent|radarr|sonarr|vault|woodpecker)\.st0rmingbr4in\.com\.$ traefik-tailnet.kube-system.svc.cluster.local
+      answer auto
+    }

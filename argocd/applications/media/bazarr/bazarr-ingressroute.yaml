@@ -11,6 +11,7 @@ metadata:
 spec:
   entryPoints:
     - websecure
+    - tailnet
   routes:
     # Authentik outpost path (higher priority, no auth middleware)
     - kind: Rule
