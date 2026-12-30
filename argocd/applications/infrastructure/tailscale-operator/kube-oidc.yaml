@@ -1,0 +1,120 @@
+---
+# The cluster's public signing keys, for Tailscale: static copies keep the API server private.
+# After rotating k3s's service account key, refresh jwks: kubectl get --raw /openid/v1/jwks
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kube-oidc
+  namespace: tailscale
+data:
+  openid-configuration: |
+    {
+      "issuer": "https://kube-oidc.st0rmingbr4in.com",
+      "jwks_uri": "https://kube-oidc.st0rmingbr4in.com/openid/v1/jwks",
+      "response_types_supported": [
+        "id_token"
+      ],
+      "subject_types_supported": [
+        "public"
+      ],
+      "id_token_signing_alg_values_supported": [
+        "RS256"
+      ]
+    }
+  jwks: |
+    {
+      "keys": [
+        {
+          "use": "sig",
+          "kty": "RSA",
+          "kid": "TgsqqNp86CedQt-EwvjNwFWSVlx9TvXaPP9--SrDSrk",
+          "alg": "RS256",
+          "n": "wIGY1GzcbvZrIZbGgEcRti2VTqMq6Nu_zq8z9O1nsjRqzzI8GqNbVt9DeSU39ixQAYExeKqs9dWEo2NgZf4bt8hOpeMRW10Oady26dn92A9PMFJlQBa5BeJ13MvMHymmUviUsRw2kHsEYl20lWCFN30vKmaHA2fj4-lvnxt3dFGG-vQatqIoizjcfFkYMcYoFlII4K0xoAP8CbgdwSXaZihFbfcJtZOwob3ViJNViVWryR9UuP5sTF_BRiBh8DFDnHXQu3wttWvXem6NwUDsv8vlLbnsoKWDVVnCU_Y97YLmKAVWY2pB7qWJYl3ECiINHxS7xPXPnXYW8ABwlCS4sw",
+          "e": "AQAB"
+        }
+      ]
+    }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kube-oidc
+  namespace: tailscale
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kube-oidc
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: kube-oidc
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+      containers:
+        - name: nginx
+          image: nginxinc/nginx-unprivileged:1.31.7-alpine-slim@sha256:a8cb0f33d51fa107c96fd2bd3a71aaf564ec131e9d2bdf8700944f0ed8b170d7
+          ports:
+            - containerPort: 8080
+              name: http
+          readinessProbe:
+            httpGet:
+              path: /openid/v1/jwks
+              port: http
+          resources:
+            requests:
+              cpu: 5m
+              memory: 16Mi
+            limits:
+              memory: 64Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: files
+              mountPath: /usr/share/nginx/html
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: files
+          configMap:
+            name: kube-oidc
+            items:
+              - key: openid-configuration
+                path: .well-known/openid-configuration
+              - key: jwks
+                path: openid/v1/jwks
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kube-oidc
+  namespace: tailscale
+spec:
+  selector:
+    app.kubernetes.io/name: kube-oidc
+  ports:
+    - port: 80
+      targetPort: http
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: kube-oidc
+  namespace: tailscale
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: Host(`kube-oidc.st0rmingbr4in.com`)
+      services:
+        - name: kube-oidc
+          port: 80
+  tls: {}

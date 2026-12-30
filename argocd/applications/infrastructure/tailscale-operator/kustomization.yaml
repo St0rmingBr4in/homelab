@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - tailscale-oauth-secret-vault.yaml
   - proxy-resources-class.yaml
+  - kube-oidc.yaml
