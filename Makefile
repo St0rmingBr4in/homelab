@@ -185,18 +185,19 @@ terraform-digitalocean-apply: ## Apply DigitalOcean Terraform
 
 # ── Terraform: Tailscale ──────────────────────────────────────────────────────
 
+# CI sets TAILSCALE_IDENTITY_TOKEN instead.
+TAILSCALE_LOCAL_AUTH = [ -n "$$TAILSCALE_IDENTITY_TOKEN" ] || { \
+	export TAILSCALE_OAUTH_CLIENT_ID=$$(vault kv get -mount=secret -field=client_id tailscale-oauth) \
+	TAILSCALE_OAUTH_CLIENT_SECRET=$$(vault kv get -mount=secret -field=client_secret tailscale-oauth); };
+
 terraform-tailscale-init: ## Initialise Tailscale Terraform
 	terraform -chdir=$(TF_TAILSCALE_DIR) init
 
 terraform-tailscale-plan: ## Plan Tailscale Terraform
-	TF_VAR_tailscale_oauth_client_id=$${TF_VAR_tailscale_oauth_client_id:-$$(vault kv get -mount=secret -format=json tailscale-oauth | jq -r '.data.data.client_id')} \
-	TF_VAR_tailscale_oauth_client_secret=$${TF_VAR_tailscale_oauth_client_secret:-$$(vault kv get -mount=secret -format=json tailscale-oauth | jq -r '.data.data.client_secret')} \
-	terraform -chdir=$(TF_TAILSCALE_DIR) plan
+	$(TAILSCALE_LOCAL_AUTH) terraform -chdir=$(TF_TAILSCALE_DIR) plan
 
 terraform-tailscale-apply: ## Apply Tailscale Terraform
-	TF_VAR_tailscale_oauth_client_id=$${TF_VAR_tailscale_oauth_client_id:-$$(vault kv get -mount=secret -format=json tailscale-oauth | jq -r '.data.data.client_id')} \
-	TF_VAR_tailscale_oauth_client_secret=$${TF_VAR_tailscale_oauth_client_secret:-$$(vault kv get -mount=secret -format=json tailscale-oauth | jq -r '.data.data.client_secret')} \
-	terraform -chdir=$(TF_TAILSCALE_DIR) apply -auto-approve
+	$(TAILSCALE_LOCAL_AUTH) terraform -chdir=$(TF_TAILSCALE_DIR) apply -auto-approve
 
 # ── Terraform: Vault ──────────────────────────────────────────────────────────
 

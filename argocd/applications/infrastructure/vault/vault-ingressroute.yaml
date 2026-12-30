@@ -22,7 +22,7 @@ spec:
   tls:
     secretName: st0rmingbr4in.com-cert
 ---
-# AWS reads Vault's public signing keys here to check the Immich backup's token.
+# AWS and Tailscale read Vault's public signing keys here to check the tokens it issues.
 apiVersion: traefik.io/v1alpha1
 kind: IngressRoute
 metadata:

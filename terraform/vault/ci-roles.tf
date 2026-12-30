@@ -6,9 +6,9 @@ locals {
     woodpecker-tf-authentik    = { read = ["ci/terraform-cloud", "ci/authentik"], write = ["authentik/*"] }
     woodpecker-tf-datadog      = { read = ["ci/terraform-cloud", "ci/datadog"], write = [] }
     woodpecker-tf-digitalocean = { read = ["ci/terraform-cloud", "ci/digitalocean"], write = [] }
-    woodpecker-tf-tailscale    = { read = ["ci/terraform-cloud", "ci/tailscale"], write = [] }
+    woodpecker-tf-tailscale    = { read = ["ci/terraform-cloud"], write = [], oidc = [vault_identity_oidc_role.tailscale_ci.name] }
     woodpecker-tf-woodpecker   = { read = ["ci/terraform-cloud", "ci/woodpecker-tf"], write = [] }
-    woodpecker-ansible         = { read = ["ci/ansible", "ci/datadog", "ci/tailscale"], write = [] }
+    woodpecker-ansible         = { read = ["ci/ansible", "ci/datadog"], write = [] }
     woodpecker-image-build     = { read = ["ci/docker"], write = [] }
     woodpecker-notify          = { read = ["ci/datadog"], write = [] }
   }
@@ -31,6 +31,12 @@ resource "vault_policy" "ci_role" {
       }
       path "${local.vault_kv_mount}/metadata/${p}" {
         capabilities = ["read", "list", "delete"]
+      }
+    EOT
+    ],
+    [for role in try(each.value.oidc, []) : <<-EOT
+      path "identity/oidc/token/${role}" {
+        capabilities = ["read"]
       }
     EOT
     ],

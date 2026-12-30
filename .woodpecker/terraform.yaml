@@ -9,7 +9,7 @@
 # per-step via backend_options.kubernetes.serviceAccountName.
 # Vault secret layout (kv-v2):
 #   secret/ci/terraform-cloud  → token   (HCP Terraform token)
-#   secret/ci/<module>         → TF_VAR_* fields exported as env vars
+#   secret/ci/<module>         → TF_VAR_* fields exported as env vars (tfe and tailscale have none)
 #
 # GitHub status check: posted automatically by Woodpecker forge integration.
 # Datadog CI visibility: reported by the notify step at the end.
@@ -78,6 +78,15 @@ steps:
           -H "X-Vault-Token: $VAULT_TOKEN" \
           "${VAULT_ADDR}/v1/$SECRETS_API_PATH" \
           | jq -r '.data.data | to_entries[] | "export " + .key + "=" + (.value | @sh)' 2>/dev/null || true)"
+
+        if [ "$MODULE" = tailscale ]; then
+          TAILSCALE_IDENTITY_TOKEN=$(curl -sSkf --retry 5 --retry-all-errors --retry-delay 2 \
+            -H "X-Vault-Token: $VAULT_TOKEN" \
+            "${VAULT_ADDR}/v1/identity/oidc/token/tailscale-ci" \
+            | jq -r '.data.token // empty')
+          [ -n "$TAILSCALE_IDENTITY_TOKEN" ] || { echo "Tailscale token request failed"; exit 1; }
+          export TAILSCALE_IDENTITY_TOKEN
+        fi
 
         # Per-module slots: modules' providers differ, and a slot is never shared by two running steps.
         . ci/cache-slot.sh terraform-$MODULE
@@ -196,7 +205,9 @@ steps:
           - ".woodpecker/terraform.yaml"
     environment:
       MODULE: tailscale
-      VAULT_SECRET_PATH: secret/ci/tailscale
+      # No stored secret: Tailscale trusts Vault's token for this client (terraform/vault/tailscale.tf).
+      TAILSCALE_OAUTH_CLIENT_ID: TuGy2FVjcr81CNTRL-kVp7JCKUN821CNTRL
+      VAULT_SECRET_PATH: secret/ci/terraform-cloud
     volumes:
       - woodpecker-ci-cache:/cache
     commands: *terraform_commands

@@ -14,7 +14,6 @@ terraform {
   }
 }
 
-provider "tailscale" {
-  oauth_client_id     = var.tailscale_oauth_client_id
-  oauth_client_secret = var.tailscale_oauth_client_secret
-}
+# Credentials come from TAILSCALE_* variables: a Vault-signed token in CI, the operator's OAuth
+# client locally (Makefile).
+provider "tailscale" {}
