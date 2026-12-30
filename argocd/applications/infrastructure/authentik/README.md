@@ -14,6 +14,15 @@ This directory contains the Authentik identity provider configuration for the cl
 - **postgres-data-pvc.yaml**: PostgreSQL storage on `synology-csi-iscsi-retain`
 - **secret-vault.yaml**: Vault secret reference for credentials
 
+## Adding a person
+
+Open <https://authentik.st0rmingbr4in.com/application/launch/add-person/> (bookmark it on your
+phone), enter the person's name and Google account email, and tick **Immich**, **Jellyfin**, or both.
+They then sign in with Google; only admins can use a password or passkey.
+
+To change or remove access later, edit the user's groups (`Immich users`, `Jellyfin users`) in the
+admin interface. The form and login rules live in `terraform/authentik/`.
+
 ## Blueprints
 
 Blueprints are YAML files that declaratively configure Authentik resources. They are automatically discovered and applied when mounted to `/blueprints/custom/` in the server and worker pods.

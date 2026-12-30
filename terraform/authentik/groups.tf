@@ -1,4 +1,4 @@
-# Members are added in the authentik admin UI so no address lands in this public repo.
+# Members are added with the form in add-person.tf or in the admin UI, so no address lands in this public repo.
 
 data "authentik_group" "admins" {
   name          = "authentik Admins"

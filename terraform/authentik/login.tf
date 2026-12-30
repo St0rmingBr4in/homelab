@@ -1,4 +1,4 @@
-# Login page: password, passkey autofill or Google.
+# Login page: Google for everyone; password and passkey autofill for admins only.
 # These objects were made outside Terraform; they are imported to keep the login options in code.
 
 data "authentik_stage" "default_mfa_validation" {
@@ -50,5 +50,27 @@ resource "authentik_flow_stage_binding" "source_mfa" {
 resource "authentik_policy_binding" "source_mfa_admins" {
   target = authentik_flow_stage_binding.source_mfa.id
   group  = data.authentik_group.admins.id
+  order  = 0
+}
+
+# Everyone but admins signs in with Google only. This runs after the password so it reveals nothing
+# about which accounts exist, and it also stops passkeys and app passwords.
+resource "authentik_stage_deny" "google_only" {
+  name         = "google-only"
+  deny_message = "Sign in with Google instead."
+}
+
+resource "authentik_flow_stage_binding" "google_only" {
+  target               = data.authentik_flow.default_authentication.id
+  stage                = authentik_stage_deny.google_only.id
+  order                = 90
+  evaluate_on_plan     = false
+  re_evaluate_policies = true
+}
+
+resource "authentik_policy_binding" "google_only_non_admins" {
+  target = authentik_flow_stage_binding.google_only.id
+  group  = data.authentik_group.admins.id
+  negate = true
   order  = 0
 }
