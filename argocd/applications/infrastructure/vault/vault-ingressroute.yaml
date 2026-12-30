@@ -10,7 +10,6 @@ metadata:
     app.kubernetes.io/instance: vault
 spec:
   entryPoints:
-    - websecure
     - tailnet
   routes:
     - kind: Rule

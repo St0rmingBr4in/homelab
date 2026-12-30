@@ -11,7 +11,6 @@ metadata:
   namespace: woodpecker
 spec:
   entryPoints:
-    - websecure
     - tailnet
   routes:
     - kind: Rule
