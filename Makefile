@@ -185,10 +185,11 @@ terraform-digitalocean-apply: ## Apply DigitalOcean Terraform
 
 # ── Terraform: Tailscale ──────────────────────────────────────────────────────
 
-# CI sets TAILSCALE_IDENTITY_TOKEN instead.
-TAILSCALE_LOCAL_AUTH = [ -n "$$TAILSCALE_IDENTITY_TOKEN" ] || { \
-	export TAILSCALE_OAUTH_CLIENT_ID=$$(vault kv get -mount=secret -field=client_id tailscale-oauth) \
-	TAILSCALE_OAUTH_CLIENT_SECRET=$$(vault kv get -mount=secret -field=client_secret tailscale-oauth); };
+# CI sets the token itself. Locally, sign in as CI's service account: a Vault root token can't mint one.
+TAILSCALE_LOCAL_AUTH = [ -n "$$TAILSCALE_IDENTITY_TOKEN" ] || { TAILSCALE_IDENTITY_TOKEN=$$( \
+	VAULT_TOKEN=$$(kubectl create token woodpecker-tf-tailscale -n woodpecker \
+	| vault write -field=token auth/kubernetes/login role=woodpecker-tf-tailscale jwt=-) \
+	vault read -field=token identity/oidc/token/tailscale-ci) || exit 1; export TAILSCALE_IDENTITY_TOKEN; };
 
 terraform-tailscale-init: ## Initialise Tailscale Terraform
 	terraform -chdir=$(TF_TAILSCALE_DIR) init

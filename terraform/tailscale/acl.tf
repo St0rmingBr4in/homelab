@@ -2,9 +2,7 @@ resource "tailscale_acl" "acl" {
   acl = jsonencode({
     tagOwners = {
       "tag:servers" = ["autogroup:admin"]
-      # Required by the Tailscale Kubernetes operator: the OAuth client used by
-      # the operator (secret/tailscale-oauth) needs this tag in scope so it can
-      # mint authkeys for the proxy pods it spawns (ts-traefik, egress, etc.).
+      # The Kubernetes operator's federated identity is limited to this tag, for itself and its proxies.
       "tag:k8s-operator" = ["autogroup:admin"]
       # The traefik proxy still carries this tag; new proxies get tag:k8s-operator.
       "tag:k8s" = ["autogroup:admin"]

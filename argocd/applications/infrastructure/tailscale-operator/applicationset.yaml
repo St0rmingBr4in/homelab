@@ -28,16 +28,17 @@ spec:
           targetRevision: "{{chartVersion}}"
           helm:
             values: |
+              # Federated identity in Tailscale's console. It reads kube-oidc.yaml through the traefik proxy this operator
+              # creates: to rebuild from scratch, put a temporary OAuth client in an operator-oauth Secret and empty both values.
               oauth:
-                audience: ""
+                clientId: TuGy2FVjcr81CNTRL-krb8LZKJSt11CNTRL
+                audience: tailscale-operator
               apiServerProxyConfig:
                 mode: "true"
                 hostname: "home-kube-api"
               ingressProxyConfig:
                 mode: "true"
-              # Use tag:k8s-operator for spawned proxy pods (chart default is
-              # tag:k8s). Aligns with OPERATOR_INITIAL_TAGS default and with our
-              # existing OAuth client's tag scope.
+              # The chart default, tag:k8s, is outside the operator's federated identity.
               proxyConfig:
                 defaultTags: "tag:k8s-operator"
               resources:

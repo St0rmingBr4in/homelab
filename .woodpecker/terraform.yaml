@@ -205,8 +205,6 @@ steps:
           - ".woodpecker/terraform.yaml"
     environment:
       MODULE: tailscale
-      # No stored secret: Tailscale trusts Vault's token for this client (terraform/vault/tailscale.tf).
-      TAILSCALE_OAUTH_CLIENT_ID: TuGy2FVjcr81CNTRL-kVp7JCKUN821CNTRL
       VAULT_SECRET_PATH: secret/ci/terraform-cloud
     volumes:
       - woodpecker-ci-cache:/cache
