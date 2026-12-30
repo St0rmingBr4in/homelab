@@ -89,9 +89,23 @@ resource "authentik_policy_expression" "add_person_prepare" {
     context = request.context["flow_plan"].context
     data = context["prompt_data"]
     data["email"] = data["username"] = data["email"].strip().lower()
-    app_groups = ${jsonencode({ for app, cfg in local.media_apps : app => cfg.group })}
-    context["groups"] = [group for app, group in app_groups.items() if data.get(app)]
+    apps = ${jsonencode({ for app, cfg in local.media_apps : app => { group = cfg.group, welcome = cfg.welcome } })}
+    chosen = [cfg for app, cfg in apps.items() if data.get(app)]
+    context["groups"] = [cfg["group"] for cfg in chosen]
     ak_message(f"Creating account for {data['email']}")
+    if chosen:
+        queued = ak_send_email(
+            data["email"],
+            "Ton compte est prêt",
+            body="\n".join([
+                f"Bonjour {data['name']},\n",
+                f"Ton compte est prêt. Connecte-toi toujours avec Google et l'adresse {data['email']} : il n'y a pas de mot de passe à créer.\n",
+                *[cfg["welcome"] for cfg in chosen],
+                "À bientôt !",
+            ]),
+        )
+        if not queued:
+            ak_message("The welcome email could not be sent.")
     return True
   EOT
 }

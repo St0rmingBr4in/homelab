@@ -74,3 +74,23 @@ resource "authentik_policy_binding" "google_only_non_admins" {
   negate = true
   order  = 0
 }
+
+# Sign-in for the media apps: with one source and no field to fill in, Authentik goes straight to Google.
+resource "authentik_flow" "google_login" {
+  name           = "Sign in with Google"
+  title          = "Sign in with Google"
+  slug           = "google-login"
+  designation    = "authentication"
+  authentication = "none"
+}
+
+resource "authentik_stage_identification" "google_login" {
+  name    = "google-login-identification"
+  sources = [authentik_source_oauth.google.uuid]
+}
+
+resource "authentik_flow_stage_binding" "google_login" {
+  target = authentik_flow.google_login.uuid
+  stage  = authentik_stage_identification.google_login.id
+  order  = 0
+}

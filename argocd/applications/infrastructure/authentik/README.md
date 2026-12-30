@@ -18,7 +18,8 @@ This directory contains the Authentik identity provider configuration for the cl
 
 Open <https://authentik.st0rmingbr4in.com/application/launch/add-person/> (bookmark it on your
 phone), enter the person's name and Google account email, and tick **Immich**, **Jellyfin**, or both.
-They then sign in with Google; only admins can use a password or passkey.
+They get a welcome email with the steps to follow, then sign in with Google; only admins can use a
+password or passkey. For Immich, also share the `immich-guests` machine with them in the Tailscale console.
 
 To change or remove access later, edit the user's groups (`Immich users`, `Jellyfin users`) in the
 admin interface. The form and login rules live in `terraform/authentik/`.

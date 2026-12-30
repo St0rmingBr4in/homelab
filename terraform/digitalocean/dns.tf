@@ -37,6 +37,15 @@ resource "digitalocean_record" "tailnet" {
   ttl    = 300
 }
 
+# Immich over Tailscale; Pi-hole answers with the LAN address at home. The address is the traefik-immich-guests Service's.
+resource "digitalocean_record" "immich" {
+  domain = digitalocean_domain.st0rmingbr4in_com.id
+  type   = "A"
+  name   = "immich"
+  value  = "100.103.66.47"
+  ttl    = 300
+}
+
 import {
   to = digitalocean_record.powerhouse_hard
   id = "st0rmingbr4in.com,1771296744"

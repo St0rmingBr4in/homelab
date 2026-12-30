@@ -28,6 +28,27 @@ global:
         secretKeyRef:
           name: authentik
           key: secret-key
+    - name: AUTHENTIK_EMAIL__HOST
+      value: ssl0.ovh.net
+    - name: AUTHENTIK_EMAIL__PORT
+      value: "465"
+    - name: AUTHENTIK_EMAIL__USE_SSL
+      value: "true"
+    - name: AUTHENTIK_EMAIL__FROM
+      valueFrom:
+        secretKeyRef:
+          name: authentik-smtp
+          key: SMTP_USERNAME
+    - name: AUTHENTIK_EMAIL__USERNAME
+      valueFrom:
+        secretKeyRef:
+          name: authentik-smtp
+          key: SMTP_USERNAME
+    - name: AUTHENTIK_EMAIL__PASSWORD
+      valueFrom:
+        secretKeyRef:
+          name: authentik-smtp
+          key: SMTP_PASSWORD
 
 server:
   replicas: 1
