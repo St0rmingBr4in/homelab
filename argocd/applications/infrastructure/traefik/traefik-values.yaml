@@ -33,6 +33,7 @@ service:
 ports:
   web:
     port: 8000
+    asDefault: true
     expose:
       default: true
     exposedPort: 80
@@ -45,6 +46,7 @@ ports:
           permanent: true
   websecure:
     port: 8443
+    asDefault: true
     expose:
       default: true
     exposedPort: 443
@@ -56,9 +58,24 @@ ports:
   # Exposed by traefik-tailnet-service.yaml only.
   tailnet:
     port: 8444
+    asDefault: true
     expose:
       default: false
     protocol: TCP
+    http:
+      tls:
+        enabled: true
+  # Exposed by immich/guest-ingress.yaml only.
+  # Not asDefault: a route that names no entry point would be open to guests too.
+  immich-guests:
+    port: 8445
+    expose:
+      default: false
+    protocol: TCP
+    transport:
+      respondingTimeouts:
+        # Same upload limit as websecure.
+        readTimeout: 600s
     http:
       tls:
         enabled: true

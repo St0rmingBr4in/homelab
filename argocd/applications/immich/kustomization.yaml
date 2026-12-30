@@ -11,6 +11,7 @@ resources:
   - machine-learning.yaml
   - animal-ml.yaml
   - tailscale-ingress.yaml
+  - guest-ingress.yaml
   - lan-ingress.yaml
   - public-proxy.yaml
   - backup.yaml

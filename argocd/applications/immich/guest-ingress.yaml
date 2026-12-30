@@ -1,0 +1,37 @@
+---
+# https://immich.st0rmingbr4in.com over Tailscale, for people outside the home network.
+# A machine of its own, so that sharing it with a guest exposes nothing but Immich.
+apiVersion: v1
+kind: Service
+metadata:
+  name: traefik-immich-guests
+  namespace: kube-system
+  annotations:
+    tailscale.com/hostname: "immich-guests"
+    tailscale.com/proxy-class: "proxy-resources"
+spec:
+  type: LoadBalancer
+  loadBalancerClass: tailscale
+  selector:
+    app.kubernetes.io/instance: traefik-kube-system
+    app.kubernetes.io/name: traefik
+  ports:
+    - name: immich-guests
+      port: 443
+      targetPort: immich-guests
+      protocol: TCP
+---
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: immich-guests
+  namespace: prod-immich
+spec:
+  entryPoints:
+    - immich-guests
+  routes:
+    - kind: Rule
+      match: Host(`immich.st0rmingbr4in.com`)
+      services:
+        - name: immich-server
+          port: 2283

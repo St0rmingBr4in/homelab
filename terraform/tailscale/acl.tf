@@ -21,7 +21,7 @@ resource "tailscale_acl" "acl" {
         src    = ["autogroup:admin", "tag:servers", "tag:k8s-operator", "tag:k8s"]
         dst    = ["*:*"]
       },
-      # Guests, on their own Tailscale account, only see the machines shared with them. Share only immich:
+      # Guests, on their own Tailscale account, only see the machines shared with them. Share only immich-guests:
       # this tag also covers traefik-tailnet, which serves the admin UIs.
       {
         action = "accept"
