@@ -22,3 +22,26 @@ spec:
           serversTransport: vault-backend-transport
   tls:
     secretName: st0rmingbr4in.com-cert
+---
+# AWS reads Vault's public signing keys here to check the Immich backup's token.
+apiVersion: traefik.io/v1alpha1
+kind: IngressRoute
+metadata:
+  name: vault-oidc
+  namespace: prod-infra
+spec:
+  entryPoints:
+    - websecure
+  routes:
+    - kind: Rule
+      match: >-
+        Host(`vault-oidc.st0rmingbr4in.com`) &&
+        (Path(`/v1/identity/oidc/.well-known/openid-configuration`) ||
+        Path(`/v1/identity/oidc/.well-known/keys`))
+      services:
+        - name: vault
+          port: 8200
+          scheme: https
+          serversTransport: vault-backend-transport
+  tls:
+    secretName: st0rmingbr4in.com-cert

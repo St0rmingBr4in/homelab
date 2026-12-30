@@ -35,5 +35,5 @@ provider "vault" {
 
 locals {
   # Must match the issuer set in terraform/vault.
-  vault_issuer = "https://vault.st0rmingbr4in.com/v1/identity/oidc"
+  vault_issuer = "https://vault-oidc.st0rmingbr4in.com/v1/identity/oidc"
 }
