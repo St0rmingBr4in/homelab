@@ -6,6 +6,8 @@ resource "tailscale_acl" "acl" {
       # the operator (secret/tailscale-oauth) needs this tag in scope so it can
       # mint authkeys for the proxy pods it spawns (ts-traefik, egress, etc.).
       "tag:k8s-operator" = ["autogroup:admin"]
+      # The traefik proxy still carries this tag; new proxies get tag:k8s-operator.
+      "tag:k8s" = ["autogroup:admin"]
     }
 
     # Auto-approve exit node advertisements from tagged servers so that
@@ -15,11 +17,26 @@ resource "tailscale_acl" "acl" {
     }
 
     acls = [
-      # Allow all traffic between all nodes (default permissive policy)
+      # Sources are listed because "*" would also let in everyone a machine is shared with.
       {
         action = "accept"
-        src    = ["*"]
+        src    = ["autogroup:admin", "tag:servers", "tag:k8s-operator", "tag:k8s"]
         dst    = ["*:*"]
+      },
+      # Guests, on their own Tailscale account, only see the machines shared with them. Share only immich:
+      # this tag also covers traefik-tailnet, which serves the admin UIs.
+      {
+        action = "accept"
+        src    = ["autogroup:shared"]
+        dst    = ["tag:k8s-operator:443"]
+      }
+    ]
+
+    # Tailscale refuses the policy if an outsider could reach a server.
+    tests = [
+      {
+        src  = "guest@example.com"
+        deny = ["tag:servers:22"]
       }
     ]
 

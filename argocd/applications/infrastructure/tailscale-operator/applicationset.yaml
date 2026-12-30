@@ -36,8 +36,8 @@ spec:
               ingressProxyConfig:
                 mode: "true"
               # Use tag:k8s-operator for spawned proxy pods (chart default is
-              # tag:k8s, which we don't own). Aligns with OPERATOR_INITIAL_TAGS
-              # default and with our existing OAuth client's tag scope.
+              # tag:k8s). Aligns with OPERATOR_INITIAL_TAGS default and with our
+              # existing OAuth client's tag scope.
               proxyConfig:
                 defaultTags: "tag:k8s-operator"
               resources:
