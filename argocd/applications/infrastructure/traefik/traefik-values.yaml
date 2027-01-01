@@ -1,3 +1,8 @@
+# Pinned so Renovate ships Traefik's security patches without waiting for a chart release.
+image:
+  repository: traefik
+  tag: v3.8.3
+
 # Global configuration
 global:
   checkNewVersion: false
