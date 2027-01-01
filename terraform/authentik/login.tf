@@ -10,7 +10,7 @@ import {
   id = "google"
 }
 
-# No enrollment flow: a Google account only signs in to an existing user with the same email.
+# A Google account only signs in to an existing user with the same email; unknown accounts are refused.
 resource "authentik_source_oauth" "google" {
   name                = "Google"
   slug                = "google"
@@ -18,8 +18,28 @@ resource "authentik_source_oauth" "google" {
   consumer_key        = "157019192759-p5sl1p5v464f872j28uqic02lm4ado7a.apps.googleusercontent.com"
   consumer_secret     = var.google_client_secret
   authentication_flow = data.authentik_flow.default_source_authentication.id
+  enrollment_flow     = authentik_flow.google_unknown_account.uuid
   user_matching_mode  = "email_link"
   pkce                = "S256"
+}
+
+# Without an enrollment flow, Authentik answers unknown accounts with a raw "Bad Request" page.
+resource "authentik_flow" "google_unknown_account" {
+  name        = "Unknown Google account"
+  title       = "Accès refusé"
+  slug        = "google-unknown-account"
+  designation = "enrollment"
+}
+
+resource "authentik_stage_deny" "google_unknown_account" {
+  name         = "google-unknown-account"
+  deny_message = "Ce compte Google n'a pas accès à ce service. Essaie avec un autre compte Google ou demande un accès à l'administrateur."
+}
+
+resource "authentik_flow_stage_binding" "google_unknown_account" {
+  target = authentik_flow.google_unknown_account.uuid
+  stage  = authentik_stage_deny.google_unknown_account.id
+  order  = 0
 }
 
 import {
