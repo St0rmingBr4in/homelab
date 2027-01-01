@@ -170,3 +170,28 @@
       PermitRootLogin prohibit-password
   notify: Reload sshd
   tags: [ssh]
+
+# Home connections can't reach other mail servers on port 25, so Proxmox's own sendmail target never delivers.
+# The settings live in /etc/pve, shared by every node.
+- name: Send notifications through the noreply mailbox
+  ansible.builtin.shell: |
+    set -eu
+    state() { cat /etc/pve/notifications.cfg /etc/pve/priv/notifications.cfg 2>/dev/null | sha256sum; }
+    before=$(state)
+    endpoints=/cluster/notifications/endpoints/smtp
+    if pvesh get $endpoints/noreply >/dev/null 2>&1; then
+      verb=set path=$endpoints/noreply
+    else
+      verb=create path="$endpoints --name noreply"
+    fi
+    pvesh $verb $path --server ssl0.ovh.net --port 465 --mode tls \
+      --username "$SMTP_USERNAME" --password "$SMTP_PASSWORD" \
+      --from-address "$SMTP_USERNAME" --mailto-user root@pam
+    pvesh set /cluster/notifications/matchers/default-matcher --target noreply
+    [ "$before" = "$(state)" ] || echo CHANGED
+  environment: "{{ lookup('community.hashi_vault.hashi_vault', 'secret/data/openrsvp') | dict2items
+    | selectattr('key', 'in', ['SMTP_USERNAME', 'SMTP_PASSWORD']) | items2dict }}"
+  no_log: true
+  register: proxmox_notifications
+  changed_when: "'CHANGED' in proxmox_notifications.stdout"
+  tags: [notifications]

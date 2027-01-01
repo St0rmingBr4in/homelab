@@ -1,5 +1,5 @@
 ---
-# Run by hand. One node at a time: a network reload or a join must never hit two nodes at once.
+# Run by hand, with VAULT_ADDR and a Vault token. One node at a time: a network reload or a join must never hit two nodes at once.
 - name: Configure Proxmox VE nodes
   hosts: proxmox
   serial: 1
