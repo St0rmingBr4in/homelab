@@ -29,6 +29,7 @@ resource "authentik_flow" "google_unknown_account" {
   title       = "Accès refusé"
   slug        = "google-unknown-account"
   designation = "enrollment"
+  background  = authentik_brand.default.branding_default_flow_background
 }
 
 resource "authentik_stage_deny" "google_unknown_account" {
