@@ -114,6 +114,19 @@
         name: iscsid
         state: restarted
 
+# Regenerable caches filled the nightly VM backup until it failed, so they have a disk that Proxmox doesn't back up (backup=0).
+- name: Cache disk on server1
+  hosts: k3s-clusterv2-server1.vms.st0rmingbr4in.com
+  become: true
+  tasks:
+    - name: Mount it where local-path-provisioner creates its volumes
+      ansible.posix.mount:
+        path: /opt/local-path-provisioner
+        src: LABEL=k3s-caches
+        fstype: ext4
+        opts: defaults,nofail,x-systemd.before=k3s.service
+        state: mounted
+
 # server1 has revali's GTX 980 Ti passed through (playbooks/proxmox.yaml) for Jellyfin transcoding.
 - name: NVIDIA driver and container runtime on server1
   hosts: k3s-clusterv2-server1.vms.st0rmingbr4in.com
