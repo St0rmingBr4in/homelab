@@ -132,3 +132,41 @@
       ansible.builtin.command: >-
         pvecm add {{ proxmox_join_address }} --use_ssh --link0 {{ proxmox_management_address }}
       changed_when: true
+
+- name: Read every node's root SSH key
+  ansible.builtin.slurp:
+    src: /root/.ssh/id_rsa.pub
+  register: proxmox_node_keys
+  delegate_to: "{{ item }}"
+  loop: "{{ groups.proxmox }}"
+  tags: [ssh]
+
+# Written in place, not with copy: pmxcfs rejects chmod, and every node shares this file.
+- name: Authorize only the admin key and the nodes' own keys
+  ansible.builtin.shell: |
+    set -eu
+    keys=$(cat <<'KEYS'
+    {{ admin_ssh_key }}
+    {% for key in proxmox_node_keys.results %}
+    {{ key.content | b64decode | trim }}
+    {% endfor %}
+    KEYS
+    )
+    [ "$(cat /etc/pve/priv/authorized_keys)" = "$keys" ] && exit 0
+    echo "$keys" > /etc/pve/priv/authorized_keys
+    echo CHANGED
+  register: proxmox_authorized_keys
+  changed_when: "'CHANGED' in proxmox_authorized_keys.stdout"
+  tags: [ssh]
+
+# Last, once the keys are in place. The installer leaves password logins on. Nodes still reach each other as root, with keys.
+- name: Only allow SSH logins with a key
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/10-homelab.conf
+    mode: "0644"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin prohibit-password
+  notify: Reload sshd
+  tags: [ssh]

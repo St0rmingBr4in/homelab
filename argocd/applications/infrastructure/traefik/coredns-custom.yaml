@@ -9,6 +9,6 @@ metadata:
 data:
   tailnet.override: |
     rewrite stop {
-      name regex ^(argocd|bazarr|cleanuparr|home|prowlarr|qbittorrent|radarr|sonarr|vault|woodpecker)\.st0rmingbr4in\.com\.$ traefik-tailnet.kube-system.svc.cluster.local
+      name regex ^(argocd|bazarr|cleanuparr|home|nas|nas-ui|prowlarr|qbittorrent|radarr|sonarr|vault|woodpecker)\.st0rmingbr4in\.com\.$ traefik-tailnet.kube-system.svc.cluster.local
       answer auto
     }

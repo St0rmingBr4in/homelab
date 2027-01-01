@@ -1,3 +1,5 @@
 ---
 # Servers skip Pi-hole: it runs in k3s, so a cold cluster could not resolve the names it needs to start.
 public_dns_servers: [1.1.1.1, 1.0.0.1]
+# In 1Password.
+admin_ssh_key: ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMXLPvmMDlh3tgvRqz1Vu1e6U6idSvFEw+crHVPi+Mds homelab

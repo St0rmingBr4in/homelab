@@ -19,6 +19,9 @@ apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: external-service-prod-infra
+  annotations:
+    # Tailscale only: DSM's login page must not face the internet.
+    traefik.ingress.kubernetes.io/router.entrypoints: tailnet
 spec:
   ingressClassName: traefik
   rules:

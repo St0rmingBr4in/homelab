@@ -4,6 +4,7 @@
   ],
   "minimumReleaseAge": "30 days",
   "rebaseWhen": "conflicted",
+  "prConcurrentLimit": 0,
   "packageRules": [
     {
       "description": "Patches (and digest refreshes of the same tag) ship at once; minors and majors wait 30 days",

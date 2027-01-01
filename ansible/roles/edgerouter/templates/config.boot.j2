@@ -246,78 +246,6 @@ interfaces {
         }
     }
 }
-port-forward {
-    auto-firewall enable
-    hairpin-nat enable
-    lan-interface switch0
-    lan-interface switch0.42
-    lan-interface switch0.69
-    lan-interface tailscale0
-    rule 3 {
-        description minecraft
-        forward-to {
-            address 192.168.62.18
-            port 25565
-        }
-        original-port 25565
-        protocol tcp_udp
-    }
-    rule 6 {
-        description vpn
-        forward-to {
-            address 192.168.42.42
-            port 1701
-        }
-        original-port 1701
-        protocol tcp_udp
-    }
-    rule 7 {
-        description vpn
-        forward-to {
-            address 192.168.42.42
-            port 500
-        }
-        original-port 500
-        protocol tcp_udp
-    }
-    rule 8 {
-        description vpn
-        forward-to {
-            address 192.168.42.42
-            port 4500
-        }
-        original-port 4500
-        protocol tcp_udp
-    }
-    rule 9 {
-        description vpn
-        forward-to {
-            address 192.168.42.42
-            port 1194
-        }
-        original-port 1194
-        protocol tcp_udp
-    }
-    rule 11 {
-        description "minecraft aphorya"
-        forward-to {
-            address 192.168.62.18
-            port 25555
-        }
-        original-port 25555
-        protocol tcp_udp
-    }
-    rule 12 {
-        description palworld
-        forward-to {
-            address 192.168.62.18
-            port 8211
-        }
-        original-port 8211
-        protocol tcp_udp
-    }
-    wan-interface eth5.832
-}
 protocols {
     static {
     }
@@ -627,12 +555,8 @@ system {
             authentication {
                 encrypted-password {{ router_encrypted_password }}
                 plaintext-password ""
-                public-keys github-actions-k3s {
-                    key AAAAC3NzaC1lZDI1NTE5AAAAIBqlmo+1m/sjauV2GTjDzdJjzOEvgAuFs/b0hEbEEUi1
-                    type ssh-ed25519
-                }
                 public-keys homelab {
-                    key AAAAC3NzaC1lZDI1NTE5AAAAIMXLPvmMDlh3tgvRqz1Vu1e6U6idSvFEw+crHVPi+Mds
+                    key {{ admin_ssh_key.split()[1] }}
                     type ssh-ed25519
                 }
             }
