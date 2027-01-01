@@ -4,6 +4,12 @@ global:
   tlsDisable: false
 
 server:
+  # Pinned so Renovate ships Vault's security patches without waiting for a chart release.
+  image:
+    repository: hashicorp/vault
+    tag: 2.2.3
+  # The default, OnDelete, leaves the old version running until someone deletes the pod.
+  updateStrategyType: RollingUpdate
   resources:
     # At 150Mi the server sat at its limit; the `vault status` readiness probe then spent
     # seconds in memory reclaim, exceeded its 3s timeout, and Traefik dropped Vault (503).
