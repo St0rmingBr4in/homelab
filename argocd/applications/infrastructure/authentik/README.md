@@ -24,6 +24,11 @@ password or passkey. For Immich, also share the `immich-guests` machine with the
 To change or remove access later, edit the user's groups (`Immich users`, `Jellyfin users`) in the
 admin interface. The form and login rules live in `terraform/authentik/`.
 
+## Emergency admin login
+
+The normal login goes straight to Google. If Google is unavailable, admins sign in with their password or
+passkey at <https://authentik.st0rmingbr4in.com/if/flow/default-authentication-flow/>.
+
 ## Blueprints
 
 Blueprints are YAML files that declaratively configure Authentik resources. They are automatically discovered and applied when mounted to `/blueprints/custom/` in the server and worker pods.

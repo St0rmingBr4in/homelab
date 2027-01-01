@@ -1,4 +1,4 @@
-# Login page: Google for everyone; password and passkey autofill for admins only.
+# Login: Google for everyone; password and passkey for admins only, on a separate page (see the brand below).
 # These objects were made outside Terraform; they are imported to keep the login options in code.
 
 data "authentik_stage" "default_mfa_validation" {
@@ -75,7 +75,7 @@ resource "authentik_policy_binding" "google_only_non_admins" {
   order  = 0
 }
 
-# Sign-in for the media apps: with one source and no field to fill in, Authentik goes straight to Google.
+# The default sign-in: with one source and no field to fill in, Authentik goes straight to Google.
 resource "authentik_flow" "google_login" {
   name           = "Sign in with Google"
   title          = "Sign in with Google"
@@ -93,4 +93,29 @@ resource "authentik_flow_stage_binding" "google_login" {
   target = authentik_flow.google_login.uuid
   stage  = authentik_stage_identification.google_login.id
   order  = 0
+}
+
+import {
+  to = authentik_brand.default
+  id = "61fad8be-980b-47a4-a7b1-ca881a136233"
+}
+
+# Emergency admin login: see the Authentik README.
+resource "authentik_brand" "default" {
+  domain              = "authentik-default"
+  default             = true
+  flow_authentication = authentik_flow.google_login.uuid
+
+  # Branding and the other flows are edited in the admin interface.
+  lifecycle {
+    ignore_changes = [
+      branding_custom_css,
+      branding_default_flow_background,
+      branding_favicon,
+      branding_logo,
+      branding_title,
+      flow_invalidation,
+      flow_user_settings,
+    ]
+  }
 }
