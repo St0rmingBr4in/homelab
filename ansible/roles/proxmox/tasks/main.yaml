@@ -187,7 +187,9 @@
     pvesh $verb $path --server ssl0.ovh.net --port 465 --mode tls \
       --username "$SMTP_USERNAME" --password "$SMTP_PASSWORD" \
       --from-address "$SMTP_USERNAME" --mailto-user root@pam
-    pvesh set /cluster/notifications/matchers/default-matcher --target noreply
+    # Successful backups are "info": leaving it out keeps them silent.
+    pvesh set /cluster/notifications/matchers/default-matcher --target noreply \
+      --match-severity warning,error,unknown
     [ "$before" = "$(state)" ] || echo CHANGED
   environment: "{{ lookup('community.hashi_vault.hashi_vault', 'secret/data/openrsvp') | dict2items
     | selectattr('key', 'in', ['SMTP_USERNAME', 'SMTP_PASSWORD']) | items2dict }}"
