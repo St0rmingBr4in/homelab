@@ -36,7 +36,7 @@ spec:
                   # v1.3.1+ verifies DSM's TLS cert, which has no SANs: Vault secret/synology-csi sets
                   # insecureSkipVerify until DSM gets a cert the driver can verify.
                   # renovate: datasource=docker depName=synology/synology-csi
-                  tag: v1.3.1
+                  tag: v1.3.2
               clientInfoSecret:
                 name: client-info
               # The fstype parameter records ext4 on each new PV; without it kubelet ignores pod fsGroup
